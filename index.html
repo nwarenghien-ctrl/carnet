@@ -94,7 +94,7 @@
     }
 
     /* =========================================================================
-       3. EN-TÊTE & NAVIGATION 4 ONGLETS
+       3. EN-TÊTE & NAVIGATION 5 ONGLETS
        ========================================================================= */
     .topbar {
       background: var(--surface);
@@ -143,7 +143,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -687,6 +687,11 @@
       color: var(--text-muted);
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .setup-ex-header,
     .collapsible-header {
       cursor: pointer;
@@ -968,6 +973,86 @@
         grid-template-columns: 1fr;
       }
     }
+
+    /* =========================================================================
+       9. ONGLET HORLOGERIE (MINUTEUR & CHRONOMÈTRE)
+       ========================================================================= */
+    .clock-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .clock-display {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(44px, 11vw, 76px);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-align: center;
+      line-height: 1.1;
+      padding: 18px 8px 14px;
+      color: var(--text);
+    }
+
+    .clock-display.is-running { color: var(--accent); }
+    .clock-display.is-done { color: var(--ok-text); }
+
+    .clock-progress {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .clock-progress-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    .clock-progress-bar.is-done { background: var(--ok-text); }
+
+    .clock-controls {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .clock-controls .btn {
+      min-width: 104px;
+      min-height: 36px;
+    }
+
+    .clock-presets {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .clock-pill-live {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    @media (max-width: 767px) {
+      .nav-tab {
+        font-size: 10.5px;
+        padding: 12px 2px;
+      }
+      .clock-controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .clock-controls .btn { min-width: 0; width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -980,6 +1065,7 @@
         <span id="save-status" class="brand-status">Sauvegarde auto active</span>
       </div>
       <div class="topbar-controls">
+        <button id="topbar-clock-pill" class="btn btn-sm mono clock-pill-live" type="button" style="display:none;" title="Ouvrir l'onglet Horlogerie"></button>
         <label class="control-group">
           <span>Arrondi</span>
           <select id="pref-rounding" class="mono" style="min-height:24px; padding:1px 5px; font-size:12px;">
@@ -995,12 +1081,13 @@
     </div>
   </header>
 
-  <!-- NAVIGATION STRICTE EN 4 ONGLETS -->
+  <!-- NAVIGATION EN 5 ONGLETS -->
   <nav class="nav-tabs" aria-label="Navigation principale">
     <button class="nav-tab active" data-tab="journal" type="button">1. Journal</button>
     <button class="nav-tab" data-tab="blocs" type="button">2. Blocs</button>
     <button class="nav-tab" data-tab="setup" type="button">3. Setup</button>
     <button class="nav-tab" data-tab="rpe" type="button">4. RPE</button>
+    <button class="nav-tab" data-tab="horlogerie" type="button">5. Horlogerie</button>
   </nav>
 
   <!-- CONTENU PRINCIPAL -->
@@ -1010,6 +1097,7 @@
     <section id="view-blocs" class="view"></section>
     <section id="view-setup" class="view"></section>
     <section id="view-rpe" class="view"></section>
+    <section id="view-horlogerie" class="view"></section>
   </main>
 
   <!-- MODALE EXPORT / IMPORT JSON -->
@@ -3543,7 +3631,7 @@
                     <strong class="mono" id="ex-title-${idx}">#${idx + 1} ${Utils.esc(ex.name)}</strong>
                     <span class="mono setup-ex-summary" id="ex-summary-${idx}">${Utils.esc(this.getExHeaderSummary(ex, block))}</span>
                   </div>
-                  <div class="flex-row setup-ex-actions" onclick="event.stopPropagation();">
+                  <div class="flex-row setup-ex-actions">
                     <button type="button" class="btn btn-xs" data-ex-toggle-btn="${ex.id}">${isCollapsed ? 'Déplier' : 'Replier'}</button>
                     <button type="button" class="btn btn-xs" data-ex-mv="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''}>Haut</button>
                     <button type="button" class="btn btn-xs" data-ex-mv="dn" data-idx="${idx}" ${idx === session.exercises.length - 1 ? 'disabled' : ''}>Bas</button>
@@ -3613,6 +3701,9 @@
               </div>
             </div>
             ${exCards}
+            <div class="flex-row mt-8" style="justify-content:flex-end;">
+              <button type="button" id="s-add-ex-bottom" class="btn btn-sm btn-primary">+ Ajouter un exercice</button>
+            </div>
           ` : '';
         }
 
@@ -3718,6 +3809,15 @@
           if (sum) sum.textContent = `${block.name} · ${block.weeksCount} sem. · ${Engine.MODELS[block.defaultModel]?.short || block.defaultModel}`;
           Store.save();
         });
+        document.getElementById('s-blk-model').addEventListener('change', e => {
+          block.defaultModel = e.target.value;
+          if (block.defaultModel === 'personnalise') {
+            Engine.ensureCustomPlan(block, block.weeksCount, '', '', true);
+          }
+          Engine.generateBlockMatrix(block, Store.state.logs, Store.state.preferences.rounding);
+          Store.save();
+          this.render();
+        });
         document.getElementById('s-blk-weeks').addEventListener('change', e => {
           block.weeksCount = Math.max(1, Math.min(24, Number(e.target.value) || 6));
           Engine.generateBlockMatrix(block, Store.state.logs, Store.state.preferences.rounding);
@@ -3801,35 +3901,37 @@
             });
           }
 
+          const addExercise = () => {
+            const ex = {
+              id: Utils.uid('ex'),
+              name: 'Nouvel exercice',
+              muscleGroup: '',
+              baseSets: 3,
+              baseReps: '8',
+              restSeconds: 120,
+              note: '',
+              refType: 'e1rm',
+              refWeight: 0,
+              refReps: 8,
+              refRpe: 8,
+              e1rm: 60,
+              progressionModel: 'inherit',
+              degressifMode: 'deload',
+              dropPercent: 15,
+              weeklyPlan: {}
+            };
+            ex.weeklyPlan = Engine.generateExercisePlan(ex, block, Store.state.logs, Store.state.preferences.rounding);
+            session.exercises.push(ex);
+            this.collapsedExIds.delete(ex.id);
+            Store.save();
+            this.render();
+            Utils.toast('Exercice ajouté');
+          };
+
           const btnAddEx = document.getElementById('s-add-ex');
-          if (btnAddEx) {
-            btnAddEx.addEventListener('click', () => {
-              const ex = {
-                id: Utils.uid('ex'),
-                name: 'Nouvel exercice',
-                muscleGroup: '',
-                baseSets: 3,
-                baseReps: '8',
-                restSeconds: 120,
-                note: '',
-                refType: 'e1rm',
-                refWeight: 0,
-                refReps: 8,
-                refRpe: 8,
-                e1rm: 60,
-                progressionModel: 'inherit',
-                degressifMode: 'deload',
-                dropPercent: 15,
-                weeklyPlan: {}
-              };
-              ex.weeklyPlan = Engine.generateExercisePlan(ex, block, Store.state.logs, Store.state.preferences.rounding);
-              session.exercises.push(ex);
-              this.collapsedExIds.delete(ex.id);
-              Store.save();
-              this.render();
-              Utils.toast('Exercice ajouté');
-            });
-          }
+          if (btnAddEx) btnAddEx.addEventListener('click', addExercise);
+          const btnAddExBottom = document.getElementById('s-add-ex-bottom');
+          if (btnAddExBottom) btnAddExBottom.addEventListener('click', addExercise);
 
           const setExCollapsed = (exId, collapsed) => {
             if (collapsed) this.collapsedExIds.add(exId);
@@ -3843,14 +3945,16 @@
           };
 
           document.querySelectorAll('[data-ex-toggle]').forEach(hdr => {
-            hdr.addEventListener('click', () => {
+            hdr.addEventListener('click', e => {
+              if (e.target.closest('button, select, input, textarea, a, label')) return;
               const id = hdr.dataset.exToggle;
               setExCollapsed(id, !this.collapsedExIds.has(id));
             });
           });
 
           document.querySelectorAll('[data-ex-toggle-btn]').forEach(btn => {
-            btn.addEventListener('click', () => {
+            btn.addEventListener('click', e => {
+              e.stopPropagation();
               const id = btn.dataset.exToggleBtn;
               setExCollapsed(id, !this.collapsedExIds.has(id));
             });
@@ -4555,6 +4659,483 @@
     };
 
     /* =========================================================================
+       MODULE UIHorlogerie : Onglet 5 — Minuteur de repos & Chronomètre
+       ========================================================================= */
+    const UIHorlogerie = {
+      mode: 'timer', // 'timer' | 'chrono'
+
+      // État Minuteur
+      timerDurationMs: 120000,   // 2 min par défaut
+      timerRemainingMs: 120000,
+      timerRunning: false,
+      timerEndAt: 0,
+      timerFinished: false,
+      soundEnabled: true,
+
+      // État Chronomètre
+      chronoElapsedMs: 0,
+      chronoRunning: false,
+      chronoStartAt: 0,
+      laps: [],
+
+      _tickId: null,
+      _audioCtx: null,
+
+      PRESETS: [
+        { label: '30s',  sec: 30 },
+        { label: '1m',   sec: 60 },
+        { label: '1m30', sec: 90 },
+        { label: '2m',   sec: 120 },
+        { label: '2m30', sec: 150 },
+        { label: '3m',   sec: 180 },
+        { label: '4m',   sec: 240 },
+        { label: '5m',   sec: 300 }
+      ],
+
+      // Débloque l'AudioContext dans un clic utilisateur (indispensable sur iPhone/Safari)
+      unlockAudio() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!this._audioCtx) this._audioCtx = new AC();
+          if (this._audioCtx.state === 'suspended') this._audioCtx.resume();
+        } catch (e) {}
+      },
+
+      playBeep() {
+        if (!this.soundEnabled) return;
+        try {
+          this.unlockAudio();
+          const ctx = this._audioCtx;
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [0, 0.22, 0.44].forEach((offset, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = i === 2 ? 1046 : 880;
+            gain.gain.setValueAtTime(0.001, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.25, now + offset + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.19);
+          });
+        } catch (e) {}
+      },
+
+      fmtTimer(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const p = n => String(n).padStart(2, '0');
+        return h > 0 ? `${p(h)}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
+      },
+
+      fmtChrono(ms) {
+        const safe = Math.max(0, Math.floor(ms));
+        const h = Math.floor(safe / 3600000);
+        const m = Math.floor((safe % 3600000) / 60000);
+        const s = Math.floor((safe % 60000) / 1000);
+        const cs = Math.floor((safe % 1000) / 10);
+        const p = n => String(n).padStart(2, '0');
+        return h > 0 ? `${p(h)}:${p(m)}:${p(s)}.${p(cs)}` : `${p(m)}:${p(s)}.${p(cs)}`;
+      },
+
+      ensureLoop() {
+        if (this.timerRunning || this.chronoRunning) {
+          if (!this._tickId) {
+            this._tickId = setInterval(() => this.onTick(), 50);
+          }
+        } else if (this._tickId) {
+          clearInterval(this._tickId);
+          this._tickId = null;
+        }
+        this.updateTopbarPill();
+      },
+
+      onTick() {
+        const now = Date.now();
+        let finishedNow = false;
+
+        if (this.timerRunning) {
+          this.timerRemainingMs = Math.max(0, this.timerEndAt - now);
+          if (this.timerRemainingMs <= 0) {
+            this.timerRunning = false;
+            this.timerFinished = true;
+            finishedNow = true;
+          }
+        }
+
+        if (this.chronoRunning) {
+          this.chronoElapsedMs = Math.max(0, now - this.chronoStartAt);
+        }
+
+        this.updateDisplay();
+        this.updateTopbarPill();
+
+        if (finishedNow) {
+          this.ensureLoop();
+          this.playBeep();
+          if (navigator.vibrate) {
+            try { navigator.vibrate([200, 100, 200, 100, 300]); } catch (e) {}
+          }
+          Utils.toast('Temps de repos terminé');
+          if (App.activeTab === 'horlogerie') this.render();
+        }
+      },
+
+      updateTopbarPill() {
+        const pill = document.getElementById('topbar-clock-pill');
+        if (!pill) return;
+        if (this.timerRunning) {
+          pill.style.display = 'inline-flex';
+          pill.textContent = `⏳ ${this.fmtTimer(this.timerRemainingMs)}`;
+        } else if (this.chronoRunning) {
+          pill.style.display = 'inline-flex';
+          pill.textContent = `⏱ ${this.fmtChrono(this.chronoElapsedMs).slice(0, -3)}`;
+        } else {
+          pill.style.display = 'none';
+        }
+      },
+
+      updateDisplay() {
+        const disp = document.getElementById('clk-display');
+        if (!disp) return;
+
+        if (this.mode === 'timer') {
+          disp.textContent = this.fmtTimer(this.timerRemainingMs);
+          disp.classList.toggle('is-running', this.timerRunning);
+          disp.classList.toggle('is-done', this.timerFinished);
+          const bar = document.getElementById('clk-progress-bar');
+          if (bar) {
+            const pct = this.timerDurationMs > 0
+              ? Math.max(0, Math.min(100, (this.timerRemainingMs / this.timerDurationMs) * 100))
+              : 0;
+            bar.style.width = pct.toFixed(1) + '%';
+            bar.classList.toggle('is-done', this.timerFinished);
+          }
+        } else {
+          disp.textContent = this.fmtChrono(this.chronoElapsedMs);
+          disp.classList.toggle('is-running', this.chronoRunning);
+          disp.classList.remove('is-done');
+        }
+      },
+
+      // Actions Minuteur
+      setTimerSeconds(sec, autoStart = false) {
+        const ms = Math.max(1000, Math.round(Number(sec) || 60) * 1000);
+        this.timerDurationMs = ms;
+        this.timerRemainingMs = ms;
+        this.timerRunning = false;
+        this.timerFinished = false;
+        if (autoStart) this.startTimer();
+        else {
+          this.ensureLoop();
+          this.render();
+        }
+      },
+
+      startTimer() {
+        this.unlockAudio();
+        if (this.timerRemainingMs <= 0) {
+          if (this.timerDurationMs <= 0) return Utils.toast('Définissez une durée supérieure à 0');
+          this.timerRemainingMs = this.timerDurationMs;
+        }
+        this.timerFinished = false;
+        this.timerEndAt = Date.now() + this.timerRemainingMs;
+        this.timerRunning = true;
+        this.ensureLoop();
+        this.render();
+      },
+
+      pauseTimer() {
+        if (!this.timerRunning) return;
+        this.timerRemainingMs = Math.max(0, this.timerEndAt - Date.now());
+        this.timerRunning = false;
+        this.ensureLoop();
+        this.render();
+      },
+
+      resetTimer() {
+        this.timerRunning = false;
+        this.timerFinished = false;
+        this.timerRemainingMs = this.timerDurationMs;
+        this.ensureLoop();
+        this.render();
+      },
+
+      adjustTimer(deltaSec) {
+        const deltaMs = deltaSec * 1000;
+        if (this.timerRunning) {
+          const left = Math.max(1000, (this.timerEndAt - Date.now()) + deltaMs);
+          this.timerEndAt = Date.now() + left;
+          this.timerRemainingMs = left;
+          if (left > this.timerDurationMs) this.timerDurationMs = left;
+          this.updateDisplay();
+          this.updateTopbarPill();
+        } else {
+          const next = Math.max(5000, this.timerRemainingMs + deltaMs);
+          this.timerRemainingMs = next;
+          this.timerDurationMs = next;
+          this.timerFinished = false;
+          this.render();
+        }
+      },
+
+      // Actions Chronomètre
+      startChrono() {
+        this.chronoStartAt = Date.now() - this.chronoElapsedMs;
+        this.chronoRunning = true;
+        this.ensureLoop();
+        this.render();
+      },
+
+      pauseChrono() {
+        if (!this.chronoRunning) return;
+        this.chronoElapsedMs = Math.max(0, Date.now() - this.chronoStartAt);
+        this.chronoRunning = false;
+        this.ensureLoop();
+        this.render();
+      },
+
+      lapChrono() {
+        const total = this.chronoRunning ? Math.max(0, Date.now() - this.chronoStartAt) : this.chronoElapsedMs;
+        const prevTotal = this.laps.length ? this.laps[0].totalMs : 0;
+        this.laps.unshift({
+          index: this.laps.length + 1,
+          splitMs: Math.max(0, total - prevTotal),
+          totalMs: total
+        });
+        this.render();
+      },
+
+      resetChrono() {
+        this.chronoRunning = false;
+        this.chronoElapsedMs = 0;
+        this.laps = [];
+        this.ensureLoop();
+        this.render();
+      },
+
+      render() {
+        const container = document.getElementById('view-horlogerie');
+        if (!container) return;
+
+        const durSec = Math.round(this.timerDurationMs / 1000);
+        const inMin = Math.floor(durSec / 60);
+        const inSec = durSec % 60;
+
+        let bodyHtml = '';
+
+        if (this.mode === 'timer') {
+          const pct = this.timerDurationMs > 0
+            ? Math.max(0, Math.min(100, (this.timerRemainingMs / this.timerDurationMs) * 100))
+            : 0;
+
+          bodyHtml = `
+            <div class="card card-accent">
+              <div class="card-header">
+                <span class="section-title">Minuteur de repos</span>
+                <label class="flex-row small" style="cursor:pointer;">
+                  <input type="checkbox" id="clk-sound" ${this.soundEnabled ? 'checked' : ''}>
+                  <span>Bip sonore</span>
+                </label>
+              </div>
+              <div class="card-body">
+                <div id="clk-display" class="clock-display ${this.timerRunning ? 'is-running' : ''} ${this.timerFinished ? 'is-done' : ''}">
+                  ${this.fmtTimer(this.timerRemainingMs)}
+                </div>
+
+                <div class="clock-progress">
+                  <div id="clk-progress-bar" class="clock-progress-bar ${this.timerFinished ? 'is-done' : ''}" style="width:${pct.toFixed(1)}%;"></div>
+                </div>
+
+                <div class="clock-controls">
+                  ${this.timerRunning
+                    ? `<button type="button" id="clk-t-pause" class="btn btn-primary">Pause</button>`
+                    : `<button type="button" id="clk-t-start" class="btn btn-primary">${this.timerFinished ? 'Relancer' : 'Démarrer'}</button>`
+                  }
+                  <button type="button" id="clk-t-reset" class="btn">Réinitialiser</button>
+                </div>
+
+                <div class="flex-row" style="justify-content:center;">
+                  <button type="button" class="btn btn-sm mono" data-clk-adj="-15">-15s</button>
+                  <button type="button" class="btn btn-sm mono" data-clk-adj="15">+15s</button>
+                  <button type="button" class="btn btn-sm mono" data-clk-adj="30">+30s</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="section-title">Durée rapide &amp; réglage manuel</span>
+              </div>
+              <div class="card-body">
+                <div class="clock-presets mb-8">
+                  ${this.PRESETS.map(p => `
+                    <button type="button" class="btn btn-sm mono ${durSec === p.sec ? 'btn-primary' : ''}" data-clk-preset="${p.sec}">${p.label}</button>
+                  `).join('')}
+                </div>
+
+                <div class="grid grid-3 grid-3-keep" style="align-items:end; padding-top:8px; border-top:1px solid var(--border-subtle);">
+                  <div>
+                    <label class="field-label" for="clk-in-min">Minutes</label>
+                    <input type="number" id="clk-in-min" min="0" max="180" inputmode="numeric" class="num-input" value="${inMin}" ${this.timerRunning ? 'disabled' : ''}>
+                  </div>
+                  <div>
+                    <label class="field-label" for="clk-in-sec">Secondes</label>
+                    <input type="number" id="clk-in-sec" min="0" max="59" inputmode="numeric" class="num-input" value="${inSec}" ${this.timerRunning ? 'disabled' : ''}>
+                  </div>
+                  <div>
+                    <button type="button" id="clk-apply-custom" class="btn btn-sm" style="width:100%;" ${this.timerRunning ? 'disabled' : ''}>Appliquer</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          const lapsHtml = this.laps.length ? `
+            <div class="card">
+              <div class="card-header">
+                <span class="section-title">Tours enregistrés (${this.laps.length})</span>
+                <button type="button" id="clk-clear-laps" class="btn btn-xs">Effacer tours</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tour</th>
+                      <th style="text-align:right;">Temps du tour</th>
+                      <th style="text-align:right;">Cumulé</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${this.laps.map(l => `
+                      <tr class="mono">
+                        <td><strong>#${l.index}</strong></td>
+                        <td style="text-align:right;">+${this.fmtChrono(l.splitMs)}</td>
+                        <td style="text-align:right;" class="muted">${this.fmtChrono(l.totalMs)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : '';
+
+          bodyHtml = `
+            <div class="card card-accent">
+              <div class="card-header">
+                <span class="section-title">Chronomètre</span>
+                <span class="small muted">Fonctionne en arrière-plan</span>
+              </div>
+              <div class="card-body">
+                <div id="clk-display" class="clock-display ${this.chronoRunning ? 'is-running' : ''}">
+                  ${this.fmtChrono(this.chronoElapsedMs)}
+                </div>
+
+                <div class="clock-controls">
+                  ${this.chronoRunning
+                    ? `<button type="button" id="clk-c-pause" class="btn btn-primary">Pause</button>`
+                    : `<button type="button" id="clk-c-start" class="btn btn-primary">${this.chronoElapsedMs > 0 ? 'Reprendre' : 'Démarrer'}</button>`
+                  }
+                  <button type="button" id="clk-c-lap" class="btn" ${!this.chronoRunning && this.chronoElapsedMs === 0 ? 'disabled' : ''}>Tour</button>
+                  <button type="button" id="clk-c-reset" class="btn btn-danger" ${this.chronoElapsedMs === 0 && !this.chronoRunning ? 'disabled' : ''}>Réinitialiser</button>
+                </div>
+              </div>
+            </div>
+            ${lapsHtml}
+          `;
+        }
+
+        container.innerHTML = `
+          <div class="clock-wrap">
+            <div class="flex-between mb-8">
+              <span class="section-title">Horlogerie</span>
+              <div class="subnav">
+                <button type="button" data-clk-mode="timer" class="${this.mode === 'timer' ? 'active' : ''}">Minuteur</button>
+                <button type="button" data-clk-mode="chrono" class="${this.mode === 'chrono' ? 'active' : ''}">Chronomètre</button>
+              </div>
+            </div>
+            ${bodyHtml}
+          </div>
+        `;
+
+        this.bindEvents();
+      },
+
+      bindEvents() {
+        const root = document.getElementById('view-horlogerie');
+        if (!root) return;
+
+        root.querySelectorAll('[data-clk-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            this.mode = btn.dataset.clkMode;
+            this.render();
+          });
+        });
+
+        if (this.mode === 'timer') {
+          const chkSound = document.getElementById('clk-sound');
+          if (chkSound) {
+            chkSound.addEventListener('change', e => {
+              this.soundEnabled = e.target.checked;
+              if (this.soundEnabled) this.unlockAudio();
+            });
+          }
+          const btnStart = document.getElementById('clk-t-start');
+          if (btnStart) btnStart.addEventListener('click', () => this.startTimer());
+          const btnPause = document.getElementById('clk-t-pause');
+          if (btnPause) btnPause.addEventListener('click', () => this.pauseTimer());
+          const btnReset = document.getElementById('clk-t-reset');
+          if (btnReset) btnReset.addEventListener('click', () => this.resetTimer());
+
+          root.querySelectorAll('[data-clk-adj]').forEach(btn => {
+            btn.addEventListener('click', () => this.adjustTimer(Number(btn.dataset.clkAdj)));
+          });
+
+          root.querySelectorAll('[data-clk-preset]').forEach(btn => {
+            btn.addEventListener('click', () => this.setTimerSeconds(Number(btn.dataset.clkPreset), false));
+          });
+
+          const applyCustom = () => {
+            const m = Math.max(0, parseInt(document.getElementById('clk-in-min').value, 10) || 0);
+            const s = Math.max(0, Math.min(59, parseInt(document.getElementById('clk-in-sec').value, 10) || 0));
+            const total = m * 60 + s;
+            if (total <= 0) return Utils.toast('Entrez une durée supérieure à 0');
+            this.setTimerSeconds(total, false);
+          };
+
+          const btnApply = document.getElementById('clk-apply-custom');
+          if (btnApply) btnApply.addEventListener('click', applyCustom);
+          ['clk-in-min', 'clk-in-sec'].forEach(id => {
+            const inp = document.getElementById(id);
+            if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') applyCustom(); });
+          });
+        } else {
+          const btnStart = document.getElementById('clk-c-start');
+          if (btnStart) btnStart.addEventListener('click', () => this.startChrono());
+          const btnPause = document.getElementById('clk-c-pause');
+          if (btnPause) btnPause.addEventListener('click', () => this.pauseChrono());
+          const btnLap = document.getElementById('clk-c-lap');
+          if (btnLap) btnLap.addEventListener('click', () => this.lapChrono());
+          const btnReset = document.getElementById('clk-c-reset');
+          if (btnReset) btnReset.addEventListener('click', () => this.resetChrono());
+          const btnClearLaps = document.getElementById('clk-clear-laps');
+          if (btnClearLaps) {
+            btnClearLaps.addEventListener('click', () => {
+              this.laps = [];
+              this.render();
+            });
+          }
+        }
+      }
+    };
+
+    /* =========================================================================
        CONTRÔLEUR PRINCIPAL App
        ========================================================================= */
     const App = {
@@ -4595,6 +5176,7 @@
         if (tab === 'blocs') UIBlocs.render();
         if (tab === 'setup') UISetup.render();
         if (tab === 'rpe') UIRPE.render();
+        if (tab === 'horlogerie') UIHorlogerie.render();
       },
 
       init() {
@@ -4618,10 +5200,16 @@
           this.applyTheme();
         });
 
-        // Navigation entre les 4 onglets
+        // Navigation entre les 5 onglets
         document.querySelectorAll('.nav-tab').forEach(btn => {
           btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
         });
+
+        // Clic sur la pastille minuteur/chrono en cours dans la topbar
+        const topbarClockPill = document.getElementById('topbar-clock-pill');
+        if (topbarClockPill) {
+          topbarClockPill.addEventListener('click', () => this.switchTab('horlogerie'));
+        }
 
         // Modales JSON, Cellule, Confirmation, Nouveau Bloc, Partage & Import Bloc
         const mJson = document.getElementById('modal-json');
