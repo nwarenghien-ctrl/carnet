@@ -687,27 +687,27 @@
       color: var(--text-muted);
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .setup-ex-header {
+    .setup-ex-header,
+    .collapsible-header {
       cursor: pointer;
       user-select: none;
     }
-    .setup-ex-header:hover {
+    .setup-ex-header:hover,
+    .collapsible-header:hover {
       background: var(--surface-alt);
     }
-    .setup-ex-summary {
+    .setup-ex-summary,
+    .collapsible-summary {
       font-size: 11px;
       color: var(--text-muted);
       font-weight: 400;
     }
-    .setup-ex-card.collapsed .setup-ex-body {
+    .setup-ex-card.collapsed > .setup-ex-body,
+    .collapsible-card.collapsed > .collapsible-body {
       display: none;
     }
-    .setup-ex-card.collapsed .card-header {
+    .setup-ex-card.collapsed > .card-header,
+    .collapsible-card.collapsed > .card-header {
       border-bottom: none;
     }
 
@@ -3087,6 +3087,36 @@
       blockId: null,
       sessionId: null,
       collapsedExIds: new Set(),
+      collapsedSections: new Set(),
+
+      setSectionCollapsed(secId, collapsed) {
+        if (collapsed) this.collapsedSections.add(secId);
+        else this.collapsedSections.delete(secId);
+        const card = document.querySelector(`[data-sec-card="${secId}"]`);
+        if (card) card.classList.toggle('collapsed', collapsed);
+        const chev = document.querySelector(`[data-sec-chevron="${secId}"]`);
+        if (chev) chev.textContent = collapsed ? '▸' : '▾';
+        const btn = document.querySelector(`[data-sec-toggle-btn="${secId}"]`);
+        if (btn) btn.textContent = collapsed ? 'Déplier' : 'Replier';
+      },
+
+      bindSectionToggles(rootEl) {
+        if (!rootEl) return;
+        rootEl.querySelectorAll('[data-sec-toggle]').forEach(hdr => {
+          hdr.addEventListener('click', e => {
+            if (e.target.closest('button, select, input, textarea, a, label')) return;
+            const id = hdr.dataset.secToggle;
+            this.setSectionCollapsed(id, !this.collapsedSections.has(id));
+          });
+        });
+        rootEl.querySelectorAll('[data-sec-toggle-btn]').forEach(btn => {
+          btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const id = btn.dataset.secToggleBtn;
+            this.setSectionCollapsed(id, !this.collapsedSections.has(id));
+          });
+        });
+      },
 
       // Assistant simplifié de création de bloc (standard ou personnalisé RPE libre)
       openNewBlockModal() {
@@ -3278,10 +3308,16 @@
       // Génère le panneau simplifié du moteur personnalisé (pour bloc ou exercice)
       renderCustomPlanPanel(target, weeksCount, scope, exIdx = -1) {
         const isBlock = scope === 'block';
+        const secId = isBlock ? 'cp-block' : `cp-ex-${target.id || exIdx}`;
+        const isCollapsed = this.collapsedSections.has(secId);
         const cp = Engine.ensureCustomPlan(target, weeksCount, isBlock ? '' : (target.baseSets || 3), isBlock ? '' : (target.baseReps || 8), isBlock);
         const showValCol = cp.loadMode !== 'rpe';
         const valLabel = cp.loadMode === 'pct' ? '% 1RM' : (cp.loadMode === 'delta' ? 'Δ kg' : 'Charge (kg)');
         const valPh = cp.loadMode === 'manual' ? 'ex. 100 ou 110/100' : (cp.loadMode === 'pct' ? '75' : '0');
+        const modeLabel = { rpe: 'Auto via RPE', pct: '% 1RM', delta: 'Δ kg', manual: 'Manuel' }[cp.loadMode] || 'Auto via RPE';
+        const rpeStart = cp.weeks[1]?.targetRpe ?? 8;
+        const rpeEnd = cp.weeks[weeksCount]?.targetRpe ?? 8;
+        const rpeSummary = weeksCount > 1 ? `@${rpeStart} → @${rpeEnd}` : `@${rpeStart}`;
 
         const rows = Array.from({ length: weeksCount }, (_, i) => i + 1).map(w => {
           const cw = cp.weeks[w];
@@ -3298,44 +3334,55 @@
         }).join('');
 
         return `
-          <div class="card" style="margin-top:8px; margin-bottom:8px; border-left:3px solid var(--accent);">
-            <div class="card-header" style="padding:6px 10px;">
-              <div class="flex-row">
+          <div class="card collapsible-card ${isCollapsed ? 'collapsed' : ''}" data-sec-card="${secId}" style="margin-top:8px; margin-bottom:8px; border-left:3px solid var(--accent);">
+            <div class="card-header collapsible-header" data-sec-toggle="${secId}" style="padding:6px 10px;">
+              <div class="flex-row" style="min-width:0;">
+                <span class="mono muted" data-sec-chevron="${secId}">${isCollapsed ? '▸' : '▾'}</span>
                 <span class="section-title">Progression personnalisée (S1 → S${weeksCount})</span>
+                <span class="mono collapsible-summary">${modeLabel} · ${Utils.esc(rpeSummary)}</span>
+              </div>
+              <div class="flex-row">
                 <select data-cp-mode="${scope}" data-cp-ex="${exIdx}" style="min-height:24px; font-size:11px;">
                   <option value="rpe" ${cp.loadMode === 'rpe' ? 'selected' : ''}>Auto via RPE (recommandé)</option>
                   <option value="pct" ${cp.loadMode === 'pct' ? 'selected' : ''}>% du 1RM</option>
                   <option value="delta" ${cp.loadMode === 'delta' ? 'selected' : ''}>Incrément kg (Δ)</option>
                   <option value="manual" ${cp.loadMode === 'manual' ? 'selected' : ''}>Manuel (kg libre)</option>
                 </select>
-              </div>
-              <div class="preset-bar">
-                <button type="button" class="btn btn-xs" data-cp-preset="deload" data-cp-scope="${scope}" data-cp-ex="${exIdx}">Progressif + Deload</button>
-                <button type="button" class="btn btn-xs" data-cp-preset="force" data-cp-scope="${scope}" data-cp-ex="${exIdx}">Force / Pic</button>
-                <button type="button" class="btn btn-xs" data-cp-preset="wave" data-cp-scope="${scope}" data-cp-ex="${exIdx}">Vague</button>
-                <button type="button" class="btn btn-xs" data-cp-copy="${scope}" data-cp-ex="${exIdx}">Copier S1</button>
+                <button type="button" class="btn btn-xs" data-sec-toggle-btn="${secId}">${isCollapsed ? 'Déplier' : 'Replier'}</button>
               </div>
             </div>
-            <div class="card-body small muted" style="padding:5px 10px; border-bottom:1px solid var(--border-subtle);">
-              ${isBlock
-                ? 'Laissez <strong>Séries</strong> et <strong>Reps</strong> vides pour conserver ceux de chaque exercice (y compris reps variables ex. <span class="mono">3/5/8</span>). Mise à jour auto de la matrice.'
-                : 'Astuce : saisissez des répétitions variables (ex. <span class="mono">3/5/8</span>) ou des RPE par série (ex. <span class="mono">9/8/7,5</span>). Les charges s\'ajustent automatiquement.'
-              }
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Sem.</th>
-                    <th>Séries</th>
-                    <th>Reps</th>
-                    <th>RPE cible</th>
-                    ${showValCol ? `<th>${valLabel}</th>` : ''}
-                    <th>Consigne</th>
-                  </tr>
-                </thead>
-                <tbody>${rows}</tbody>
-              </table>
+            <div class="collapsible-body">
+              <div class="card-body small muted" style="padding:5px 10px; border-bottom:1px solid var(--border-subtle);">
+                <div class="flex-between">
+                  <span>
+                    ${isBlock
+                      ? 'Laissez <strong>Séries</strong> et <strong>Reps</strong> vides pour conserver ceux de chaque exercice (ex. <span class="mono">3/5/8</span>).'
+                      : 'Saisissez des reps variables (ex. <span class="mono">3/5/8</span>) ou des RPE par série (ex. <span class="mono">9/8/7,5</span>).'
+                    }
+                  </span>
+                  <div class="preset-bar">
+                    <button type="button" class="btn btn-xs" data-cp-preset="deload" data-cp-scope="${scope}" data-cp-ex="${exIdx}">Progressif + Deload</button>
+                    <button type="button" class="btn btn-xs" data-cp-preset="force" data-cp-scope="${scope}" data-cp-ex="${exIdx}">Force / Pic</button>
+                    <button type="button" class="btn btn-xs" data-cp-preset="wave" data-cp-scope="${scope}" data-cp-ex="${exIdx}">Vague</button>
+                    <button type="button" class="btn btn-xs" data-cp-copy="${scope}" data-cp-ex="${exIdx}">Copier S1</button>
+                  </div>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Sem.</th>
+                      <th>Séries</th>
+                      <th>Reps</th>
+                      <th>RPE cible</th>
+                      ${showValCol ? `<th>${valLabel}</th>` : ''}
+                      <th>Consigne</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
             </div>
           </div>
         `;
@@ -3344,6 +3391,7 @@
       // Rendu isolé de la matrice pour permettre un rafraîchissement temps réel sans perdre le focus des inputs
       renderMatrixHtml(block, session) {
         if (!session || !session.exercises.length) return '';
+        const isCollapsed = this.collapsedSections.has('matrix');
         const weeks = Array.from({ length: block.weeksCount }, (_, i) => i + 1);
         const rows = session.exercises.map(ex => {
           const cells = weeks.map(w => {
@@ -3360,19 +3408,26 @@
         }).join('');
 
         return `
-          <div class="card">
-            <div class="card-header">
-              <div>
+          <div class="card collapsible-card ${isCollapsed ? 'collapsed' : ''}" data-sec-card="matrix">
+            <div class="card-header collapsible-header" data-sec-toggle="matrix">
+              <div class="flex-row" style="min-width:0;">
+                <span class="mono muted" data-sec-chevron="matrix">${isCollapsed ? '▸' : '▾'}</span>
                 <span class="section-title">Matrice S1 → S${block.weeksCount} (${Utils.esc(session.name)})</span>
-                <span class="small muted"> — Cliquez une cellule pour ajuster série par série</span>
+                <span class="mono collapsible-summary">${session.exercises.length} exo${session.exercises.length > 1 ? 's' : ''}</span>
               </div>
-              <button type="button" id="s-btn-gen" class="btn btn-sm btn-primary">Recalculer la matrice</button>
+              <div class="flex-row">
+                <button type="button" id="s-btn-gen" class="btn btn-xs btn-primary">Recalculer</button>
+                <button type="button" class="btn btn-xs" data-sec-toggle-btn="matrix">${isCollapsed ? 'Déplier' : 'Replier'}</button>
+              </div>
             </div>
-            <div class="table-wrap">
-              <table class="matrix-table">
-                <thead><tr><th>Exercice</th>${weeks.map(w => `<th class="mono">S${w}</th>`).join('')}</tr></thead>
-                <tbody>${rows}</tbody>
-              </table>
+            <div class="collapsible-body">
+              <div class="small muted" style="padding:5px 10px; border-bottom:1px solid var(--border-subtle);">Cliquez une cellule pour ajuster série par série</div>
+              <div class="table-wrap">
+                <table class="matrix-table">
+                  <thead><tr><th>Exercice</th>${weeks.map(w => `<th class="mono">S${w}</th>`).join('')}</tr></thead>
+                  <tbody>${rows}</tbody>
+                </table>
+              </div>
             </div>
           </div>
         `;
@@ -3416,6 +3471,7 @@
         if (wrap) {
           wrap.innerHTML = this.renderMatrixHtml(block, session);
           this.bindMatrixEvents(block, session);
+          this.bindSectionToggles(wrap);
         }
         if (session) {
           const targets = exIdx >= 0 ? [exIdx] : session.exercises.map((_, i) => i);
@@ -3552,28 +3608,44 @@
             <div class="flex-between mb-8" style="margin-top:10px;">
               <span class="section-title">Exercices de la séance (${session.exercises.length})</span>
               <div class="flex-row">
-                <button type="button" id="s-ex-collapse-all" class="btn btn-xs">Tout replier</button>
-                <button type="button" id="s-ex-expand-all" class="btn btn-xs">Tout déplier</button>
+                <button type="button" id="s-ex-collapse-all" class="btn btn-xs">Replier exos</button>
+                <button type="button" id="s-ex-expand-all" class="btn btn-xs">Déplier exos</button>
               </div>
             </div>
             ${exCards}
           ` : '';
         }
 
+        const bpCol = this.collapsedSections.has('block-params');
+        const sessCol = this.collapsedSections.has('sessions');
+
         container.innerHTML = `
-          <div class="card">
-            <div class="card-header">
-              <span class="section-title">Bloc &amp; Paramètres</span>
+          <div class="flex-between mb-8">
+            <span class="section-title">Setup du bloc</span>
+            <div class="flex-row">
+              <button type="button" id="s-all-collapse" class="btn btn-xs">Tout replier</button>
+              <button type="button" id="s-all-expand" class="btn btn-xs">Tout déplier</button>
+            </div>
+          </div>
+
+          <div class="card collapsible-card ${bpCol ? 'collapsed' : ''}" data-sec-card="block-params">
+            <div class="card-header collapsible-header" data-sec-toggle="block-params">
+              <div class="flex-row" style="min-width:0;">
+                <span class="mono muted" data-sec-chevron="block-params">${bpCol ? '▸' : '▾'}</span>
+                <span class="section-title">Bloc &amp; Paramètres</span>
+                <span class="mono collapsible-summary" id="s-blk-summary">${Utils.esc(block.name)} · ${block.weeksCount} sem. · ${Engine.MODELS[block.defaultModel]?.short || block.defaultModel}</span>
+              </div>
               <div class="flex-row">
-                <button type="button" id="s-new-blk" class="btn btn-sm btn-primary">+ Nouveau bloc</button>
-                <button type="button" id="s-imp-blk" class="btn btn-sm">Importer</button>
-                <button type="button" id="s-share-blk" class="btn btn-sm">Partager</button>
-                <button type="button" id="s-dup-blk" class="btn btn-sm">Dupliquer</button>
-                <button type="button" id="s-act-blk" class="btn btn-sm">Définir actif</button>
-                <button type="button" id="s-del-blk" class="btn btn-sm btn-danger">Supprimer</button>
+                <button type="button" id="s-new-blk" class="btn btn-xs btn-primary">+ Nouveau bloc</button>
+                <button type="button" id="s-imp-blk" class="btn btn-xs">Importer</button>
+                <button type="button" id="s-share-blk" class="btn btn-xs">Partager</button>
+                <button type="button" id="s-dup-blk" class="btn btn-xs">Dupliquer</button>
+                <button type="button" id="s-act-blk" class="btn btn-xs">Actif</button>
+                <button type="button" id="s-del-blk" class="btn btn-xs btn-danger">Suppr.</button>
+                <button type="button" class="btn btn-xs" data-sec-toggle-btn="block-params">${bpCol ? 'Déplier' : 'Replier'}</button>
               </div>
             </div>
-            <div class="card-body">
+            <div class="card-body collapsible-body">
               <div class="grid grid-4 setup-block-grid">
                 <div><label class="field-label">Bloc</label><select id="s-sel-blk" style="width:100%;">${blockOpts}</select></div>
                 <div><label class="field-label">Nom</label><input type="text" id="s-blk-name" value="${Utils.esc(block.name)}" style="width:100%;"></div>
@@ -3584,20 +3656,28 @@
             </div>
           </div>
 
-          <div class="card">
-            <div class="card-header">
-              <div class="pill-list">${sessPills}</div>
+          <div class="card collapsible-card ${sessCol ? 'collapsed' : ''}" data-sec-card="sessions">
+            <div class="card-header collapsible-header" data-sec-toggle="sessions">
+              <div class="flex-row" style="min-width:0;">
+                <span class="mono muted" data-sec-chevron="sessions">${sessCol ? '▸' : '▾'}</span>
+                <span class="section-title">Séances (${block.sessions.length})</span>
+                <span class="mono collapsible-summary" id="s-sess-summary">${session ? `${Utils.esc(session.name)} · ${session.exercises.length} exo${session.exercises.length > 1 ? 's' : ''}` : 'Aucune séance'}</span>
+              </div>
               <div class="flex-row">
-                <button type="button" id="s-add-sess" class="btn btn-sm">+ Séance</button>
-                ${session ? `<button type="button" id="s-add-ex" class="btn btn-sm btn-primary">+ Exercice</button>` : ''}
+                <button type="button" id="s-add-sess" class="btn btn-xs">+ Séance</button>
+                ${session ? `<button type="button" id="s-add-ex" class="btn btn-xs btn-primary">+ Exercice</button>` : ''}
+                <button type="button" class="btn btn-xs" data-sec-toggle-btn="sessions">${sessCol ? 'Déplier' : 'Replier'}</button>
               </div>
             </div>
-            ${session ? `
-              <div class="card-body flex-between" style="padding:8px 10px;">
-                <div class="flex-row"><span class="small muted">Nom séance :</span><input type="text" id="s-sess-name" value="${Utils.esc(session.name)}"></div>
-                <button type="button" id="s-del-sess" class="btn btn-sm btn-danger" ${block.sessions.length <= 1 ? 'disabled' : ''}>Supprimer séance</button>
-              </div>
-            ` : ''}
+            <div class="card-body collapsible-body" style="padding:8px 10px;">
+              <div class="pill-list ${session ? 'mb-8' : ''}">${sessPills}</div>
+              ${session ? `
+                <div class="flex-between" style="padding-top:6px; border-top:1px solid var(--border-subtle);">
+                  <div class="flex-row"><span class="small muted">Nom séance :</span><input type="text" id="s-sess-name" value="${Utils.esc(session.name)}"></div>
+                  <button type="button" id="s-del-sess" class="btn btn-sm btn-danger" ${block.sessions.length <= 1 ? 'disabled' : ''}>Supprimer séance</button>
+                </div>
+              ` : ''}
+            </div>
           </div>
 
           ${matrixHtml}
@@ -3608,13 +3688,35 @@
       },
 
       bindEvents(block, session) {
+        const container = document.getElementById('view-setup');
+        this.bindSectionToggles(container);
+
+        const setAllCollapsed = (collapsed) => {
+          ['block-params', 'cp-block', 'sessions', 'matrix'].forEach(id => this.setSectionCollapsed(id, collapsed));
+          if (session) {
+            session.exercises.forEach(ex => {
+              if (collapsed) this.collapsedExIds.add(ex.id);
+              else this.collapsedExIds.delete(ex.id);
+              const card = document.querySelector(`[data-ex-card="${ex.id}"]`);
+              if (card) card.classList.toggle('collapsed', collapsed);
+              const chev = document.querySelector(`[data-ex-chevron="${ex.id}"]`);
+              if (chev) chev.textContent = collapsed ? '▸' : '▾';
+              const btn = document.querySelector(`[data-ex-toggle-btn="${ex.id}"]`);
+              if (btn) btn.textContent = collapsed ? 'Déplier' : 'Replier';
+              this.setSectionCollapsed(`cp-ex-${ex.id}`, collapsed);
+            });
+          }
+        };
+
+        document.getElementById('s-all-collapse').addEventListener('click', () => setAllCollapsed(true));
+        document.getElementById('s-all-expand').addEventListener('click', () => setAllCollapsed(false));
+
         document.getElementById('s-sel-blk').addEventListener('change', e => { this.blockId = e.target.value; this.sessionId = null; this.render(); });
-        document.getElementById('s-blk-name').addEventListener('input', e => { block.name = e.target.value; Store.save(); });
-        document.getElementById('s-blk-model').addEventListener('change', e => {
-          block.defaultModel = e.target.value;
-          Engine.generateBlockMatrix(block, Store.state.logs, Store.state.preferences.rounding);
+        document.getElementById('s-blk-name').addEventListener('input', e => {
+          block.name = e.target.value;
+          const sum = document.getElementById('s-blk-summary');
+          if (sum) sum.textContent = `${block.name} · ${block.weeksCount} sem. · ${Engine.MODELS[block.defaultModel]?.short || block.defaultModel}`;
           Store.save();
-          this.render();
         });
         document.getElementById('s-blk-weeks').addEventListener('change', e => {
           block.weeksCount = Math.max(1, Math.min(24, Number(e.target.value) || 6));
@@ -3681,6 +3783,8 @@
               session.name = e.target.value;
               const pill = document.querySelector(`[data-s-sess="${session.id}"]`);
               if (pill) pill.textContent = session.name || 'Séance';
+              const sum = document.getElementById('s-sess-summary');
+              if (sum) sum.textContent = `${session.name || 'Séance'} · ${session.exercises.length} exo${session.exercises.length > 1 ? 's' : ''}`;
               Store.save();
             });
           }
