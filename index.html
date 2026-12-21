@@ -1,61 +1,68 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Carnet">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#FFFFFF" id="meta-theme-color">
+  <meta name="theme-color" content="#181A1F" id="meta-theme-color">
   <title>Carnet d'Entraînement — Journal Technique</title>
   <style>
     /* =========================================================================
-       1. DESIGN TOKENS & THÈMES (Carnet Technique / Feuille de calcul sobre)
+       1. DESIGN TOKENS & THÈMES — ATELIER SUISSE (Mode Sombre & Mode Clair)
        ========================================================================= */
-    :root {
-      --bg: #F8F9FA;
-      --surface: #FFFFFF;
-      --surface-alt: #F1F3F5;
-      --border: #CED4DA;
-      --border-subtle: #E9ECEF;
-      --text: #111418;
-      --text-muted: #495057;
-      --text-faint: #868E96;
-      --accent: #1B365D;
-      --accent-hover: #122642;
+    :root,
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111316;
+      --surface: #181A1F;
+      --surface-alt: #20232A;
+      --surface-input: #13151A;
+      --border: #2E323C;
+      --border-subtle: #232730;
+      --grid-line: rgba(255, 255, 255, 0.028);
+      --text: #F2F1EC;
+      --text-muted: #A2A6B0;
+      --text-faint: #6D727E;
+      --accent: #F76707;
+      --accent-hover: #FF7B24;
       --accent-text: #FFFFFF;
-      --accent-soft: #EBF1F8;
-      --ok-bg: #EBFBEE;
-      --ok-border: #B2F2BB;
-      --ok-text: #2B8A3E;
-      --danger: #C92A2A;
-      --danger-bg: #FFF5F5;
-      --disabled-bg: #F1F3F5;
+      --accent-soft: rgba(247, 103, 7, 0.14);
+      --ok-bg: #12281E;
+      --ok-border: #1F6041;
+      --ok-text: #2FD080;
+      --danger: #F87171;
+      --danger-bg: #2D1619;
+      --disabled-bg: #14161B;
       --radius: 3px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
 
-    [data-theme="dark"] {
-      --bg: #0F1115;
-      --surface: #171A21;
-      --surface-alt: #1E222B;
-      --border: #343A46;
-      --border-subtle: #252A34;
-      --text: #F1F3F5;
-      --text-muted: #ADB5BD;
-      --text-faint: #6C757D;
-      --accent: #5C9CE6;
-      --accent-hover: #7BB1EE;
-      --accent-text: #0A1422;
-      --accent-soft: #1B2838;
-      --ok-bg: #12291B;
-      --ok-border: #2B5B3B;
-      --ok-text: #69DB7C;
-      --danger: #FF6B6B;
-      --danger-bg: #2C1616;
-      --disabled-bg: #14171D;
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #F3F2EE;
+      --surface: #FFFFFF;
+      --surface-alt: #EAE8E1;
+      --surface-input: #FAF9F5;
+      --border: #CFCCC2;
+      --border-subtle: #E4E1D8;
+      --grid-line: rgba(20, 20, 19, 0.035);
+      --text: #141413;
+      --text-muted: #57564F;
+      --text-faint: #8A887E;
+      --accent: #D9480F;
+      --accent-hover: #B83A09;
+      --accent-text: #FFFFFF;
+      --accent-soft: #FCECE6;
+      --ok-bg: #EAF6EE;
+      --ok-border: #9ED8B4;
+      --ok-text: #1A7442;
+      --danger: #C92A2A;
+      --danger-bg: #FFF5F5;
+      --disabled-bg: #F1F0EC;
     }
 
     /* =========================================================================
@@ -76,12 +83,25 @@
       overflow-x: clip;
     }
 
-    body { padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
-    @media (min-width: 768px) { body { padding-bottom: 24px; } }
+    body {
+      padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 768px) { body { padding-bottom: 28px; } }
 
     .mono {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
+    }
+
+    .svg-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     h1, h2, h3, h4, p { margin: 0; }
@@ -94,7 +114,7 @@
     }
 
     /* =========================================================================
-       3. EN-TÊTE & NAVIGATION 5 ONGLETS
+       3. EN-TÊTE ATELIER SUISSE & NAVIGATION 4 ONGLETS
        ========================================================================= */
     .topbar {
       background: var(--surface);
@@ -108,29 +128,111 @@
     .topbar-inner {
       max-width: 1380px;
       margin: 0 auto;
-      padding: 6px 12px;
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .brand { display: flex; align-items: baseline; gap: 10px; }
-    .brand-title {
-      font-weight: 700;
-      font-size: 13px;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
-    .brand-status { font-size: 11px; color: var(--text-faint); }
 
-    .topbar-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .brand-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-faint);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-progress-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px;
+      height: 26px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-input);
+    }
+
+    .topbar-progress-track {
+      width: 58px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    .topbar-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .topbar-progress-pct {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
     .control-group {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      font-size: 11px;
+      gap: 5px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--text-muted);
     }
 
@@ -143,7 +245,7 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -151,19 +253,28 @@
       background: transparent;
       border: none;
       border-right: 1px solid var(--border-subtle);
-      padding: 12px 4px;
-      min-height: 46px;
-      font-size: 12px;
+      padding: 8px 4px 9px;
+      min-height: 54px;
+      font-family: var(--font-mono);
+      font-size: 10px;
       font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
       color: var(--text-muted);
       cursor: pointer;
-      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: color 0.15s ease, background 0.15s ease;
     }
     .nav-tab:last-child { border-right: none; }
+    .nav-tab:hover { color: var(--text); }
     .nav-tab.active {
       color: var(--accent);
       background: var(--accent-soft);
-      box-shadow: inset 0 2px 0 var(--accent);
+      box-shadow: inset 0 -2px 0 var(--accent);
     }
 
     @media (min-width: 768px) {
@@ -171,28 +282,37 @@
         position: static;
         border-top: none;
         border-bottom: 1px solid var(--border);
-        max-width: 1380px;
-        margin: 0 auto;
+        background: var(--surface);
+        max-width: 100%;
         display: flex;
-        background: transparent;
-        padding: 0 12px;
+        justify-content: center;
+        gap: 6px;
+        padding: 0 14px;
       }
       .nav-tab {
         border-right: none;
-        padding: 8px 18px;
+        flex-direction: row;
+        min-height: 38px;
+        padding: 8px 16px;
+        font-size: 11px;
+        gap: 7px;
         border-bottom: 2px solid transparent;
       }
       .nav-tab.active {
         background: transparent;
         box-shadow: none;
+        color: var(--text);
         border-bottom-color: var(--accent);
+      }
+      .nav-tab.active .svg-icon {
+        color: var(--accent);
       }
     }
 
     .container {
       max-width: 1380px;
       margin: 0 auto;
-      padding: 10px 12px;
+      padding: 12px 14px;
     }
 
     .view { display: none; }
@@ -201,12 +321,12 @@
     body.is-onboarding .nav-tabs { display: none; }
     body.is-onboarding { padding-bottom: 24px; }
     .onboarding-wrap {
-      max-width: 620px;
-      margin: 12px auto 0;
+      max-width: 640px;
+      margin: 16px auto 0;
     }
 
     /* =========================================================================
-       4. COMPOSANTS GÉNÉRIQUES
+       4. COMPOSANTS GÉNÉRIQUES (Style Atelier Suisse)
        ========================================================================= */
     .card {
       background: var(--surface);
@@ -220,7 +340,7 @@
     }
 
     .card-header {
-      padding: 8px 10px;
+      padding: 8px 12px;
       border-bottom: 1px solid var(--border-subtle);
       display: flex;
       align-items: center;
@@ -229,13 +349,14 @@
       flex-wrap: wrap;
     }
 
-    .card-body { padding: 10px; }
+    .card-body { padding: 12px; }
 
     .section-title {
+      font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--text-muted);
     }
 
@@ -243,20 +364,25 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 5px 9px;
+      gap: 5px;
+      padding: 5px 10px;
       min-height: 28px;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: var(--surface);
+      background: var(--surface-alt);
       color: var(--text);
-      font-size: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
-    .btn:hover:not(:disabled) { background: var(--surface-alt); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:hover:not(:disabled) {
+      background: var(--surface);
+      border-color: var(--text-muted);
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .btn-primary {
       background: var(--accent);
@@ -266,34 +392,37 @@
     .btn-primary:hover:not(:disabled) {
       background: var(--accent-hover);
       border-color: var(--accent-hover);
+      color: var(--accent-text);
     }
 
     .btn-danger { color: var(--danger); }
     .btn-danger:hover:not(:disabled) {
       background: var(--danger-bg);
       border-color: var(--danger);
+      color: var(--danger);
     }
 
-    .btn-sm { padding: 2px 6px; min-height: 24px; font-size: 11px; }
-    .btn-xs { padding: 1px 5px; min-height: 20px; font-size: 11px; }
+    .btn-sm { padding: 3px 8px; min-height: 26px; font-size: 11px; }
+    .btn-xs { padding: 2px 6px; min-height: 22px; font-size: 10.5px; }
 
     input[type="text"],
     input[type="number"],
     input[type="date"],
     select,
     textarea {
-      background: var(--surface);
+      background: var(--surface-input);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 4px 7px;
-      min-height: 28px;
+      padding: 4px 8px;
+      min-height: 30px;
       font-size: 13px;
       color: var(--text);
     }
 
     input:focus, select:focus, textarea:focus {
-      outline: 1px solid var(--accent);
+      outline: none;
       border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
     }
 
     input.num-input {
@@ -307,12 +436,13 @@
 
     label.field-label {
       display: block;
+      font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--text-muted);
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     .grid { display: grid; gap: 8px; }
@@ -334,11 +464,12 @@
       overflow: hidden;
     }
     .subnav button {
-      background: var(--surface);
+      background: var(--surface-input);
       border: none;
       border-right: 1px solid var(--border);
       padding: 5px 10px;
-      font-size: 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
@@ -351,8 +482,9 @@
       padding: 4px 10px;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      background: var(--surface);
-      font-size: 12px;
+      background: var(--surface-input);
+      font-family: var(--font-mono);
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -360,9 +492,12 @@
 
     .tag {
       display: inline-block;
-      padding: 1px 5px;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       border: 1px solid var(--border);
       border-radius: 2px;
       color: var(--text-muted);
@@ -381,7 +516,7 @@
     .mb-8 { margin-bottom: 8px; }
 
     /* =========================================================================
-       5. TABLEAUX STANDARD & TABLEAU DU JOURNAL
+       5. TABLEAUX STANDARD, SESSION DASHBOARD & CARTES JOURNAL (ATELIER SUISSE)
        ========================================================================= */
     .table-wrap {
       width: 100%;
@@ -397,33 +532,90 @@
 
     th, td {
       border-bottom: 1px solid var(--border-subtle);
-      padding: 5px 6px;
+      padding: 6px 8px;
       text-align: left;
       vertical-align: middle;
     }
 
     th {
+      font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       color: var(--text-muted);
       background: var(--surface-alt);
       white-space: nowrap;
     }
 
-    /* Barre de contexte compacte sur 1 ligne */
-    .journal-bar {
+    /* Dashboard de séance style Atelier Suisse */
+    .journal-dashboard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .journal-dash-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      padding: 8px 10px;
-      background: var(--surface);
+    }
+
+    .journal-dash-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .journal-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .journal-kpi-box {
+      background: var(--surface-input);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      margin-bottom: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .journal-kpi-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    .journal-kpi-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .journal-kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
     }
 
     .journal-selectors {
@@ -431,23 +623,16 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
     }
 
-    .journal-kpis {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-    .journal-kpis strong { color: var(--text); }
-
-    /* Grille d'exercices du Journal (séries empilées verticalement) */
+    /* Grille d'exercices du Journal */
     .journal-grid {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 12px;
+      margin-bottom: 12px;
     }
     @media (min-width: 768px) {
       .journal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -457,60 +642,117 @@
     }
 
     .ex-card {
-      background: var(--surface);
+      background-color: var(--surface);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 18px 18px;
       border: 1px solid var(--border);
       border-radius: var(--radius);
       display: flex;
       flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ex-card.ex-card-complete {
+      border-color: var(--ok-border);
     }
 
     .ex-card-header {
-      padding: 6px 8px;
+      padding: 10px 12px 8px;
       background: var(--surface-alt);
       border-bottom: 1px solid var(--border);
       display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 6px;
     }
 
+    .ex-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .ex-name {
-      font-weight: 700;
-      font-size: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
       line-height: 1.25;
       color: var(--text);
     }
 
-    .ex-sub-inline {
+    .ex-num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-weight: 800;
+      margin-right: 4px;
+    }
+
+    .ex-count-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .ex-card-complete .ex-count-badge { color: var(--ok-text); }
+
+    .ex-chips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .ex-chip {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--surface-input);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+
+    .ex-card-meta {
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
       font-size: 11px;
-      color: var(--text-faint);
-      line-height: 1.2;
-      margin-top: 1px;
+      background: var(--surface);
+    }
+
+    .ex-target-line {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
     }
 
     .ex-group-actions {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      flex-shrink: 0;
-    }
-
-    .ex-card-meta {
-      padding: 4px 8px;
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 11px;
+      gap: 4px;
+      flex-wrap: wrap;
     }
 
     .clickable-cell {
       cursor: pointer;
       color: var(--accent);
-      text-decoration: underline dotted;
+      border-bottom: 1px dashed var(--accent);
+      font-weight: 700;
     }
-    .clickable-cell:hover { opacity: 0.8; }
+    .clickable-cell:hover { opacity: 0.85; }
 
     .sets-table {
       width: 100%;
@@ -519,58 +761,144 @@
     }
 
     .sets-table th {
-      padding: 3px 6px;
-      font-size: 10px;
-      background: var(--surface);
+      padding: 4px 6px;
+      font-size: 9.5px;
+      background: transparent;
       border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-faint);
     }
 
     .sets-table td {
-      padding: 3px 5px;
+      padding: 4px 5px;
       border-bottom: 1px solid var(--border-subtle);
     }
 
     .sets-table tr.set-row-done td {
       background: var(--ok-bg);
+      border-bottom-color: var(--ok-border);
+    }
+
+    .set-badge {
+      display: inline-block;
+      min-width: 26px;
+      padding: 2px 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-input);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      line-height: 1.3;
+    }
+
+    .sets-table tr.set-row-done .set-badge {
+      color: var(--ok-text);
+      background: var(--surface);
+      border-color: var(--ok-border);
     }
 
     .sets-table input.cell-kg {
       width: 100%;
-      min-width: 56px;
-      min-height: 26px;
-      padding: 2px 4px;
+      min-width: 58px;
+      min-height: 28px;
+      padding: 2px 6px;
       font-size: 12px;
+      font-weight: 700;
       text-align: right;
     }
 
     .sets-table input.cell-reps {
       width: 100%;
-      min-width: 44px;
-      min-height: 26px;
+      min-width: 46px;
+      min-height: 28px;
       padding: 2px 4px;
       font-size: 12px;
+      font-weight: 700;
       text-align: center;
     }
 
     .sets-table select.cell-rpe {
       width: 100%;
-      min-width: 50px;
-      min-height: 26px;
-      padding: 1px 2px;
+      min-width: 54px;
+      min-height: 28px;
+      padding: 1px 3px;
       font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Case à cocher tactile Atelier Suisse (✓ OK émeraude) */
+    .ok-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
     }
 
     .sets-table input.cell-ok {
-      width: 18px;
-      height: 18px;
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
       margin: 0;
-      accent-color: var(--ok-text);
+      border: 1.5px solid var(--border);
+      border-radius: 2px;
+      background: var(--surface-input);
       cursor: pointer;
-      vertical-align: middle;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .sets-table input.cell-ok:hover {
+      border-color: var(--ok-text);
+    }
+
+    .sets-table input.cell-ok:checked {
+      background: var(--ok-text);
+      border-color: var(--ok-text);
+    }
+
+    .sets-table input.cell-ok:checked::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 2px;
+      width: 5px;
+      height: 10px;
+      border: solid #0B1B12;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    [data-theme="light"] .sets-table input.cell-ok:checked::after {
+      border-color: #FFFFFF;
+    }
+
+    .ok-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-faint);
+    }
+
+    .sets-table tr.set-row-done .ok-label {
+      color: var(--ok-text);
+    }
+
+    .ex-card-actions-bar {
+      padding: 7px 10px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .ex-card-footer {
-      padding: 5px 8px;
+      padding: 5px 10px 9px;
       margin-top: auto;
       display: flex;
       align-items: center;
@@ -579,9 +907,10 @@
 
     .cell-note-input {
       width: 100%;
-      min-height: 24px !important;
-      padding: 2px 6px !important;
+      min-height: 28px !important;
+      padding: 3px 8px !important;
       font-size: 11px !important;
+      font-family: var(--font-mono);
     }
 
     /* =========================================================================
@@ -606,7 +935,7 @@
 
     .matrix-cell {
       min-width: 104px;
-      padding: 4px 6px !important;
+      padding: 5px 7px !important;
       border-right: 1px solid var(--border-subtle);
       cursor: pointer;
     }
@@ -616,7 +945,7 @@
       text-align: right;
       cursor: pointer;
       border-right: 1px solid var(--border-subtle);
-      padding: 5px 7px;
+      padding: 6px 8px;
     }
     .rpe-grid td.rpe-cell:hover { background: var(--accent-soft); }
     .rpe-grid td.rpe-cell.selected {
@@ -632,7 +961,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 14px;
-      padding: 8px 10px;
+      padding: 8px 12px;
       background: var(--surface-alt);
       border-bottom: 1px solid var(--border-subtle);
       font-size: 12px;
@@ -679,8 +1008,8 @@
 
     .ex-preview-strip {
       margin-top: 8px;
-      padding: 5px 8px;
-      background: var(--surface-alt);
+      padding: 6px 8px;
+      background: var(--surface-input);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius);
       font-size: 11px;
@@ -722,7 +1051,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.65);
       display: none;
       align-items: center;
       justify-content: center;
@@ -734,6 +1063,7 @@
     .modal-panel {
       background: var(--surface);
       border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
       border-radius: var(--radius);
       width: 100%;
       max-width: 520px;
@@ -743,14 +1073,16 @@
 
     .toast {
       position: fixed;
-      top: calc(48px + env(safe-area-inset-top, 0px));
+      top: calc(54px + env(safe-area-inset-top, 0px));
       right: 12px;
-      background: var(--text);
-      color: var(--bg);
-      padding: 7px 12px;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 8px 14px;
       border-radius: var(--radius);
-      font-size: 12px;
-      font-weight: 600;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
       z-index: 120;
       opacity: 0;
       pointer-events: none;
@@ -777,7 +1109,7 @@
 
     @media (max-width: 767px) {
       .container {
-        padding: 8px;
+        padding: 10px 8px;
       }
 
       /* Empêche le zoom automatique iOS Safari à la saisie */
@@ -792,16 +1124,17 @@
 
       /* Contrôles topbar compacts sur 1 ligne */
       .topbar-inner {
-        padding: 6px 8px;
+        padding: 8px 10px;
         gap: 6px;
         flex-wrap: nowrap;
       }
       .brand-status { display: none; }
-      .brand-title { font-size: 12px; white-space: nowrap; }
+      .brand-title { font-size: 12px; }
+      .topbar-progress-box { display: none; }
       .topbar-controls { gap: 4px; flex-wrap: nowrap; }
       .topbar-controls .control-group span { display: none; }
       .topbar-controls select {
-        font-size: 14px !important;
+        font-size: 13px !important;
         min-height: 30px !important;
         padding: 2px 4px !important;
       }
@@ -812,19 +1145,30 @@
 
       /* Zones tactiles confortables à une main */
       .btn { min-height: 36px; padding: 6px 10px; }
-      .btn-sm { min-height: 32px; padding: 4px 9px; font-size: 12px; }
-      .btn-xs { min-height: 28px; padding: 3px 7px; font-size: 11px; }
+      .btn-sm { min-height: 32px; padding: 4px 9px; font-size: 11px; }
+      .btn-xs { min-height: 28px; padding: 3px 7px; font-size: 10.5px; }
       .pill { min-height: 34px; padding: 5px 10px; }
 
-      /* Barre du Journal : grille 2 lignes bien alignée */
-      .journal-bar {
-        padding: 8px;
-        gap: 6px;
+      /* Dashboard du Journal sur mobile */
+      .journal-dashboard {
+        padding: 10px;
+        gap: 8px;
       }
+      .journal-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .journal-kpi-box {
+        padding: 6px 7px;
+      }
+      .journal-kpi-label { font-size: 9px; }
+      .journal-kpi-val { font-size: 13px; }
+      .journal-kpi-sub { font-size: 10px; }
+
       .journal-selectors {
         width: 100%;
         display: grid;
-        grid-template-columns: 64px minmax(0, 1fr) 128px;
+        grid-template-columns: 82px minmax(0, 1fr) 124px;
         gap: 6px;
       }
       #j-sel-block {
@@ -838,32 +1182,23 @@
         padding: 4px 5px;
       }
       #j-inp-date { font-size: 14px; }
-      .journal-kpis {
-        width: 100%;
-        justify-content: space-between;
-        padding-top: 4px;
-        border-top: 1px solid var(--border-subtle);
-        font-size: 12px;
-      }
 
       /* Cartes exercices & lignes de séries optimisées tactile */
       .ex-card-header {
-        padding: 8px;
-        flex-wrap: wrap;
+        padding: 9px 10px 8px;
       }
       .ex-card-meta {
-        padding: 6px 8px;
-        flex-wrap: wrap;
+        padding: 6px 10px;
       }
       .sets-table {
         table-layout: fixed;
       }
       .sets-table th { padding: 4px 4px; }
       .sets-table td { padding: 4px 3px; }
-      .sets-table th:nth-child(1), .sets-table td:nth-child(1) { width: 28px; }
-      .sets-table th:nth-child(3), .sets-table td:nth-child(3) { width: 66px; }
-      .sets-table th:nth-child(4), .sets-table td:nth-child(4) { width: 74px; }
-      .sets-table th:nth-child(5), .sets-table td:nth-child(5) { width: 38px; }
+      .sets-table th:nth-child(1), .sets-table td:nth-child(1) { width: 40px; }
+      .sets-table th:nth-child(3), .sets-table td:nth-child(3) { width: 62px; }
+      .sets-table th:nth-child(4), .sets-table td:nth-child(4) { width: 72px; }
+      .sets-table th:nth-child(5), .sets-table td:nth-child(5) { width: 52px; }
       .sets-table input.cell-kg,
       .sets-table input.cell-reps,
       .sets-table select.cell-rpe {
@@ -876,9 +1211,16 @@
         width: 24px;
         height: 24px;
       }
+      .sets-table input.cell-ok:checked::after {
+        left: 7px;
+        top: 3px;
+        width: 6px;
+        height: 11px;
+      }
+      .ok-label { display: none; }
       .cell-note-input {
         min-height: 34px !important;
-        font-size: 14px !important;
+        font-size: 13px !important;
       }
       .journal-note-row {
         flex-direction: column;
@@ -899,7 +1241,7 @@
       }
       .subnav button {
         padding: 8px 4px;
-        font-size: 11px;
+        font-size: 10.5px;
         text-align: center;
       }
       .kpi-strip {
@@ -973,121 +1315,58 @@
         grid-template-columns: 1fr;
       }
     }
-
-    /* =========================================================================
-       9. ONGLET HORLOGERIE (MINUTEUR & CHRONOMÈTRE)
-       ========================================================================= */
-    .clock-wrap {
-      max-width: 680px;
-      margin: 0 auto;
-    }
-
-    .clock-display {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: clamp(44px, 11vw, 76px);
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-align: center;
-      line-height: 1.1;
-      padding: 18px 8px 14px;
-      color: var(--text);
-    }
-
-    .clock-display.is-running { color: var(--accent); }
-    .clock-display.is-done { color: var(--ok-text); }
-
-    .clock-progress {
-      width: 100%;
-      height: 6px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius);
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-
-    .clock-progress-bar {
-      height: 100%;
-      width: 100%;
-      background: var(--accent);
-      transition: width 0.1s linear;
-    }
-
-    .clock-progress-bar.is-done { background: var(--ok-text); }
-
-    .clock-controls {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .clock-controls .btn {
-      min-width: 104px;
-      min-height: 36px;
-    }
-
-    .clock-presets {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .clock-pill-live {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    @media (max-width: 767px) {
-      .nav-tab {
-        font-size: 10.5px;
-        padding: 12px 2px;
-      }
-      .clock-controls {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .clock-controls .btn { min-width: 0; width: 100%; }
-    }
   </style>
 </head>
 <body>
 
-  <!-- BARRE SUPÉRIEURE COMPACTE -->
+  <!-- BARRE SUPÉRIEURE ATELIER SUISSE -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-title">Carnet Technique</span>
-        <span id="save-status" class="brand-status">Sauvegarde auto active</span>
+        <span class="brand-mark">CT</span>
+        <div class="brand-meta">
+          <span class="brand-title">Carnet Technique</span>
+          <span id="save-status" class="brand-status">Sauvegarde auto active</span>
+        </div>
       </div>
       <div class="topbar-controls">
-        <button id="topbar-clock-pill" class="btn btn-sm mono clock-pill-live" type="button" style="display:none;" title="Ouvrir l'onglet Horlogerie"></button>
+        <div id="topbar-progress" class="topbar-progress-box" style="display:none;" title="Avancement de la séance active">
+          <div class="topbar-progress-track"><div id="topbar-progress-fill" class="topbar-progress-fill"></div></div>
+          <span id="topbar-progress-pct" class="topbar-progress-pct">0%</span>
+        </div>
         <label class="control-group">
           <span>Arrondi</span>
-          <select id="pref-rounding" class="mono" style="min-height:24px; padding:1px 5px; font-size:12px;">
+          <select id="pref-rounding" class="mono" style="min-height:26px; padding:1px 6px; font-size:11px;">
             <option value="0.5">0,5 kg</option>
             <option value="1">1 kg</option>
             <option value="2.5">2,5 kg</option>
             <option value="5">5 kg</option>
           </select>
         </label>
-        <button id="btn-theme" class="btn btn-sm" type="button">Sombre</button>
+        <button id="btn-theme" class="btn btn-sm" type="button">Clair</button>
         <button id="btn-open-json" class="btn btn-sm" type="button">JSON</button>
       </div>
     </div>
   </header>
 
-  <!-- NAVIGATION EN 5 ONGLETS -->
+  <!-- NAVIGATION STRICTE EN 4 ONGLETS -->
   <nav class="nav-tabs" aria-label="Navigation principale">
-    <button class="nav-tab active" data-tab="journal" type="button">1. Journal</button>
-    <button class="nav-tab" data-tab="blocs" type="button">2. Blocs</button>
-    <button class="nav-tab" data-tab="setup" type="button">3. Setup</button>
-    <button class="nav-tab" data-tab="rpe" type="button">4. RPE</button>
-    <button class="nav-tab" data-tab="horlogerie" type="button">5. Horlogerie</button>
+    <button class="nav-tab active" data-tab="journal" type="button">
+      <svg class="svg-icon" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+      <span>[01 Journal]</span>
+    </button>
+    <button class="nav-tab" data-tab="blocs" type="button">
+      <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3L4 7.5v9L12 21l8-4.5v-9L12 3z"/><polyline points="4 7.5 12 12 20 7.5"/><line x1="12" y1="12" x2="12" y2="21"/></svg>
+      <span>[02 Blocs]</span>
+    </button>
+    <button class="nav-tab" data-tab="setup" type="button">
+      <svg class="svg-icon" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2"/></svg>
+      <span>[03 Setup]</span>
+    </button>
+    <button class="nav-tab" data-tab="rpe" type="button">
+      <svg class="svg-icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><polyline points="8 13 11 16 16 9"/></svg>
+      <span>[04 RPE]</span>
+    </button>
   </nav>
 
   <!-- CONTENU PRINCIPAL -->
@@ -1097,7 +1376,6 @@
     <section id="view-blocs" class="view"></section>
     <section id="view-setup" class="view"></section>
     <section id="view-rpe" class="view"></section>
-    <section id="view-horlogerie" class="view"></section>
   </main>
 
   <!-- MODALE EXPORT / IMPORT JSON -->
@@ -1584,7 +1862,7 @@
 
       createEmptyState() {
         return {
-          preferences: { rounding: 2.5, theme: 'light' },
+          preferences: { rounding: 2.5, theme: 'dark' },
           activeContext: {
             blockId: '',
             week: 1,
@@ -1722,7 +2000,7 @@
           const prevLog = this.state.logs.find(l => l.blockId === blockId && Number(l.week) === week - 1 && l.exercises[exId]);
           if (prevLog) {
             const best = this.extractBestSet(prevLog.exercises[exId]);
-            if (best) return { ...best, label: `S${week - 1}` };
+            if (best) return { ...best, label: `Sem. ${week - 1}` };
           }
         }
         return this.findLastPerf(exId, exName, excludeLogId);
@@ -1738,7 +2016,7 @@
             exLog = Object.values(l.exercises).find(e => e.exerciseName && e.exerciseName.toLowerCase() === exName.toLowerCase());
           }
           const best = this.extractBestSet(exLog);
-          if (best) return { ...best, label: `S${l.week}` };
+          if (best) return { ...best, label: `Sem. ${l.week}` };
         }
         return null;
       },
@@ -1926,7 +2204,7 @@
         });
 
         return {
-          preferences: { rounding: 2.5, theme: 'light' },
+          preferences: { rounding: 2.5, theme: 'dark' },
           activeContext: {
             blockId: blkActive.id,
             week: 3,
@@ -2399,7 +2677,7 @@
         const step = Store.state.preferences.rounding;
         const log = session ? Store.getOrCreateLog(block.id, week, session.id, ctx.date) : null;
 
-        let totalSets = 0, doneSets = 0, tonnage = 0;
+        let totalSets = 0, doneSets = 0, tonnage = 0, topE1rm = 0, topExName = '';
         if (session && log) {
           session.exercises.forEach(ex => {
             const exLog = log.exercises[ex.id];
@@ -2409,86 +2687,119 @@
                 if (s.done) {
                   doneSets++;
                   tonnage += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+                  const e1 = RPECalc.calcE1RM(s.weight, s.reps, s.rpe || 8);
+                  if (e1 > topE1rm) {
+                    topE1rm = e1;
+                    topExName = ex.name;
+                  }
                 }
               });
             }
           });
         }
+        const pctDone = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
+
+        // Mise à jour de la jauge discrète dans la topbar
+        const tpBox = document.getElementById('topbar-progress');
+        const tpFill = document.getElementById('topbar-progress-fill');
+        const tpPct = document.getElementById('topbar-progress-pct');
+        if (tpBox && tpFill && tpPct) {
+          tpBox.style.display = totalSets > 0 ? 'inline-flex' : 'none';
+          tpFill.style.width = pctDone + '%';
+          tpPct.textContent = pctDone + '%';
+        }
 
         const blockOpts = Store.state.blocks
           .map(b => `<option value="${b.id}" ${b.id === block.id ? 'selected' : ''}>${Utils.esc(b.name)}</option>`).join('');
         const weekOpts = Array.from({ length: block.weeksCount }, (_, i) => i + 1)
-          .map(w => `<option value="${w}" ${week === w ? 'selected' : ''}>S${w}</option>`).join('');
+          .map(w => `<option value="${w}" ${week === w ? 'selected' : ''}>Sem. ${w}</option>`).join('');
         const sessOpts = block.sessions
           .map(s => `<option value="${s.id}" ${session && s.id === session.id ? 'selected' : ''}>${Utils.esc(s.name)}</option>`).join('');
 
         let tableHtml = '';
         if (session && log) {
-          const cardsHtml = session.exercises.map(ex => {
+          const cardsHtml = session.exercises.map((ex, exIndex) => {
             const exLog = log.exercises[ex.id];
             const wp = (ex.weeklyPlan && ex.weeklyPlan[week]) || {
               sets: ex.baseSets || 3, reps: ex.baseReps || 8, targetRpe: 8, targetWeight: 0, note: ex.note || ''
             };
             const setPlan = Engine.getSetPlan(wp, ex);
+            const fmtPlan = Engine.formatPlanSummary(wp, ex);
             const prev = Store.findPrevPerf(block.id, week, ex.id, ex.name, log.id);
-            const subParts = [ex.muscleGroup, Utils.fmtRest(ex.restSeconds), wp.note || ex.note].filter(Boolean).join(' · ');
+            const chips = [
+              ex.muscleGroup,
+              ex.restSeconds ? `Repos ${Utils.fmtRest(ex.restSeconds)}` : '',
+              wp.note || ex.note
+            ].filter(Boolean);
+            const exDoneCount = exLog.sets.filter(s => s.done).length;
+            const exComplete = exLog.sets.length > 0 && exDoneCount === exLog.sets.length;
+            const exNumStr = String(exIndex + 1).padStart(2, '0');
 
             const setRows = exLog.sets.map((s, idx) => {
               const sp = setPlan[idx] || setPlan[setPlan.length - 1] || { targetWeight: 0, reps: '', targetRpe: 8 };
-              const rpeOpts = RPECalc.VALUES.map(v => `<option value="${v}" ${Number(s.rpe) === v ? 'selected' : ''}>${Utils.fmtNum(v)}</option>`).join('');
+              const rpeOpts = RPECalc.VALUES.map(v => `<option value="${v}" ${Number(s.rpe) === v ? 'selected' : ''}>@${Utils.fmtNum(v)}</option>`).join('');
               const kgPh = sp.targetWeight > 0 ? Utils.fmtNum(sp.targetWeight) : 'kg';
               const repsPh = sp.reps ? String(sp.reps) : 'r';
               return `
                 <tr class="${s.done ? 'set-row-done' : ''}">
-                  <td class="mono muted" style="width:32px;">S${idx + 1}</td>
+                  <td class="mono" style="width:40px;"><span class="set-badge">#${idx + 1}</span></td>
                   <td><input type="number" inputmode="decimal" step="0.5" class="mono cell-kg" placeholder="${kgPh}" data-j-field="weight" data-ex="${ex.id}" data-idx="${idx}" value="${s.weight}"></td>
                   <td><input type="number" inputmode="numeric" class="mono cell-reps" placeholder="${repsPh}" data-j-field="reps" data-ex="${ex.id}" data-idx="${idx}" value="${s.reps}"></td>
                   <td><select class="mono cell-rpe" data-j-field="rpe" data-ex="${ex.id}" data-idx="${idx}">${rpeOpts}</select></td>
-                  <td style="width:30px; text-align:center;"><input type="checkbox" class="cell-ok" data-j-field="done" data-ex="${ex.id}" data-idx="${idx}" ${s.done ? 'checked' : ''} title="Valider la série"></td>
+                  <td style="width:52px; text-align:center;">
+                    <label class="ok-toggle" title="Valider la série">
+                      <input type="checkbox" class="cell-ok" data-j-field="done" data-ex="${ex.id}" data-idx="${idx}" ${s.done ? 'checked' : ''}>
+                      <span class="ok-label">OK</span>
+                    </label>
+                  </td>
                 </tr>
               `;
             }).join('');
 
             return `
-              <div class="ex-card">
+              <div class="ex-card ${exComplete ? 'ex-card-complete' : ''}">
                 <div class="ex-card-header">
-                  <div>
-                    <div class="ex-name">${Utils.esc(ex.name)}</div>
-                    ${subParts ? `<div class="ex-sub-inline">${Utils.esc(subParts)}</div>` : ''}
+                  <div class="ex-title-row">
+                    <div class="ex-name"><span class="ex-num">${exNumStr}.</span>${Utils.esc(ex.name)}</div>
+                    <span class="ex-count-badge">${exDoneCount}/${exLog.sets.length}</span>
                   </div>
-                  <div class="ex-group-actions">
-                    <button type="button" class="btn btn-xs" data-j-action="fill-target" data-ex="${ex.id}" title="Appliquer les charges & reps prévues">Cible</button>
-                    <button type="button" class="btn btn-xs mono" data-j-action="nudge" data-ex="${ex.id}" data-delta="${-step}" title="-${Utils.fmtNum(step)} kg">-${Utils.fmtNum(step)}</button>
-                    <button type="button" class="btn btn-xs mono" data-j-action="nudge" data-ex="${ex.id}" data-delta="${step}" title="+${Utils.fmtNum(step)} kg">+${Utils.fmtNum(step)}</button>
-                  </div>
+                  ${chips.length ? `<div class="ex-chips">${chips.map(c => `<span class="ex-chip">${Utils.esc(c)}</span>`).join('')}</div>` : ''}
                 </div>
                 <div class="ex-card-meta mono">
+                  <span class="ex-target-line">Cible : ${fmtPlan.weightStr} · ${fmtPlan.repsStr} ${fmtPlan.rpeStr}</span>
                   <span>
-                    <span class="muted">S-1 :</span>
+                    <span class="muted">${prev ? Utils.esc(prev.label) : 'Sem. préc.'} :</span>
                     ${prev
-                      ? `<span class="clickable-cell" data-j-action="fill-prev" data-ex="${ex.id}" data-w="${prev.weight}" data-r="${prev.reps}" data-rpe="${prev.rpe}" title="Cliquer pour appliquer S-1">${Utils.fmtNum(prev.weight)}×${prev.reps} @${Utils.fmtNum(prev.rpe)}</span>`
+                      ? `<span class="clickable-cell" data-j-action="fill-prev" data-ex="${ex.id}" data-w="${prev.weight}" data-r="${prev.reps}" data-rpe="${prev.rpe}" title="Cliquer pour appliquer ${Utils.esc(prev.label)}">${Utils.fmtNum(prev.weight)}×${prev.reps} @${Utils.fmtNum(prev.rpe)}</span>`
                       : `<span class="faint">—</span>`
                     }
-                  </span>
-                  <span class="ex-group-actions">
-                    <button type="button" class="btn btn-xs" data-j-action="del-set" data-ex="${ex.id}" ${exLog.sets.length <= 1 ? 'disabled' : ''} title="Retirer dernière série">-</button>
-                    <button type="button" class="btn btn-xs" data-j-action="add-set" data-ex="${ex.id}" title="Ajouter une série">+ Série</button>
                   </span>
                 </div>
                 <table class="sets-table">
                   <thead>
                     <tr>
-                      <th>#</th>
-                      <th>Charge</th>
-                      <th>Reps</th>
-                      <th>RPE</th>
-                      <th style="text-align:center;">✓</th>
+                      <th>Série</th>
+                      <th style="text-align:right;">Charge</th>
+                      <th style="text-align:center;">Reps</th>
+                      <th style="text-align:center;">RPE</th>
+                      <th style="text-align:center;">OK</th>
                     </tr>
                   </thead>
                   <tbody>${setRows}</tbody>
                 </table>
+                <div class="ex-card-actions-bar">
+                  <div class="ex-group-actions">
+                    <button type="button" class="btn btn-xs" data-j-action="fill-target" data-ex="${ex.id}" title="Appliquer les charges & reps prévues">[Cible]</button>
+                    <button type="button" class="btn btn-xs mono" data-j-action="nudge" data-ex="${ex.id}" data-delta="${-step}" title="-${Utils.fmtNum(step)} kg">[-${Utils.fmtNum(step)}]</button>
+                    <button type="button" class="btn btn-xs mono" data-j-action="nudge" data-ex="${ex.id}" data-delta="${step}" title="+${Utils.fmtNum(step)} kg">[+${Utils.fmtNum(step)}]</button>
+                  </div>
+                  <div class="ex-group-actions">
+                    <button type="button" class="btn btn-xs" data-j-action="del-set" data-ex="${ex.id}" ${exLog.sets.length <= 1 ? 'disabled' : ''} title="Retirer dernière série">-</button>
+                    <button type="button" class="btn btn-xs" data-j-action="add-set" data-ex="${ex.id}" title="Ajouter une série">[+ Série]</button>
+                  </div>
+                </div>
                 <div class="ex-card-footer">
-                  <input type="text" class="cell-note-input" placeholder="Note exercice..." data-j-exnote="${ex.id}" value="${Utils.esc(exLog.note || '')}">
+                  <input type="text" class="cell-note-input" placeholder="Notes : sensations, technique..." data-j-exnote="${ex.id}" value="${Utils.esc(exLog.note || '')}">
                 </div>
               </div>
             `;
@@ -2498,14 +2809,14 @@
             <div class="journal-grid">${cardsHtml}</div>
 
             <div class="card">
-              <div class="card-body" style="padding:8px 10px;">
+              <div class="card-body" style="padding:10px 12px;">
                 <div class="flex-between journal-note-row" style="align-items:flex-end;">
                   <div style="flex:1; min-width:0;">
                     <label class="field-label" for="j-sess-note">Note globale de séance</label>
                     <input type="text" id="j-sess-note" placeholder="Sensations, sommeil, ajustements..." value="${Utils.esc(log.sessionNote || '')}" style="width:100%;">
                   </div>
                   <div class="flex-row journal-note-actions">
-                    <button type="button" id="j-btn-fill-all" class="btn btn-sm">Tout pré-remplir depuis Cible</button>
+                    <button type="button" id="j-btn-fill-all" class="btn btn-sm btn-primary">Appliquer cibles</button>
                     <button type="button" id="j-btn-reset-sess" class="btn btn-sm btn-danger">Réinitialiser</button>
                   </div>
                 </div>
@@ -2515,16 +2826,30 @@
         }
 
         container.innerHTML = `
-          <div class="journal-bar">
+          <div class="journal-dashboard">
+            <div class="journal-dash-head">
+              <span class="journal-dash-title">Session Dashboard · ${session ? Utils.esc(session.name) : 'Séance'}</span>
+              <span class="tag tag-active">Sem. ${week}/${block.weeksCount} · ${pctDone}%</span>
+            </div>
+            <div class="journal-kpi-grid">
+              <div class="journal-kpi-box">
+                <span class="journal-kpi-label">01 / Séries</span>
+                <span class="journal-kpi-val">${doneSets}/${totalSets} <span class="journal-kpi-sub">(${pctDone}%)</span></span>
+              </div>
+              <div class="journal-kpi-box">
+                <span class="journal-kpi-label">02 / Tonnage</span>
+                <span class="journal-kpi-val">${Utils.fmtNum(Math.round(tonnage))} kg</span>
+              </div>
+              <div class="journal-kpi-box">
+                <span class="journal-kpi-label">03 / Top e1RM</span>
+                <span class="journal-kpi-val">${topE1rm > 0 ? Utils.fmtNum(topE1rm, 1) + ' kg' : '—'}</span>
+              </div>
+            </div>
             <div class="journal-selectors">
-              <select id="j-sel-block" style="max-width:220px;">${blockOpts}</select>
+              <select id="j-sel-block" style="max-width:260px;">${blockOpts}</select>
               <select id="j-sel-week" class="mono">${weekOpts}</select>
               <select id="j-sel-sess">${sessOpts}</select>
               <input id="j-inp-date" type="date" class="mono" value="${Utils.esc(ctx.date || Utils.todayISO())}">
-            </div>
-            <div class="journal-kpis mono">
-              <span>Validées : <strong>${doneSets}/${totalSets}</strong></span>
-              <span>Tonnage : <strong>${Utils.fmtNum(Math.round(tonnage))} kg</strong></span>
             </div>
           </div>
           ${tableHtml}
@@ -2622,7 +2947,7 @@
               exLog.sets.forEach(s => {
                 if (!s.done) { s.weight = w; s.reps = r; s.rpe = rpe; }
               });
-              Utils.toast(`S-1 (${Utils.fmtNum(w)}×${r}) appliqué`);
+              Utils.toast(`Sem. préc. (${Utils.fmtNum(w)}×${r}) appliqué`);
             } else if (act === 'nudge') {
               const delta = Number(el.dataset.delta);
               const wp = ex.weeklyPlan && ex.weeklyPlan[week];
@@ -3524,8 +3849,8 @@
       renderExS1Preview(ex) {
         const wp1 = ex.weeklyPlan && ex.weeklyPlan[1];
         const sp = Engine.getSetPlan(wp1, ex);
-        const setsTxt = sp.map((s, i) => `S${i + 1}: <strong>${Utils.fmtNum(s.targetWeight)} kg</strong> × ${s.reps} @${Utils.fmtNum(s.targetRpe)}`).join(' · ');
-        return `<span>Aperçu S1 : <span class="mono">${setsTxt}</span></span>`;
+        const setsTxt = sp.map((s, i) => `#${i + 1}: <strong>${Utils.fmtNum(s.targetWeight)} kg</strong> × ${s.reps} @${Utils.fmtNum(s.targetRpe)}`).join(' · ');
+        return `<span>Aperçu Sem. 1 : <span class="mono">${setsTxt}</span></span>`;
       },
 
       getExHeaderSummary(ex, block) {
@@ -4146,7 +4471,7 @@
         const e1rm = Engine.resolveE1RM(ex, Store.state.logs);
         const step = Store.state.preferences.rounding;
 
-        document.getElementById('modal-cell-title').textContent = `${ex.name} — S${week}`;
+        document.getElementById('modal-cell-title').textContent = `${ex.name} — Sem. ${week}`;
         const body = document.getElementById('modal-cell-body');
 
         const renderRows = () => {
@@ -4162,7 +4487,7 @@
             <table class="sets-table mb-8">
               <thead>
                 <tr>
-                  <th>#</th>
+                  <th>Série</th>
                   <th>Charge (kg)</th>
                   <th>Reps</th>
                   <th>RPE</th>
@@ -4171,7 +4496,7 @@
               <tbody>
                 ${setPlan.map((s, i) => `
                   <tr>
-                    <td class="mono muted">S${i + 1}</td>
+                    <td class="mono"><span class="set-badge">#${i + 1}</span></td>
                     <td><input type="number" step="0.5" class="num-input" data-mc-i="${i}" data-mc-f="targetWeight" value="${s.targetWeight}"></td>
                     <td><input type="number" min="1" class="num-input" data-mc-i="${i}" data-mc-f="reps" value="${s.reps}"></td>
                     <td>
@@ -4659,483 +4984,6 @@
     };
 
     /* =========================================================================
-       MODULE UIHorlogerie : Onglet 5 — Minuteur de repos & Chronomètre
-       ========================================================================= */
-    const UIHorlogerie = {
-      mode: 'timer', // 'timer' | 'chrono'
-
-      // État Minuteur
-      timerDurationMs: 120000,   // 2 min par défaut
-      timerRemainingMs: 120000,
-      timerRunning: false,
-      timerEndAt: 0,
-      timerFinished: false,
-      soundEnabled: true,
-
-      // État Chronomètre
-      chronoElapsedMs: 0,
-      chronoRunning: false,
-      chronoStartAt: 0,
-      laps: [],
-
-      _tickId: null,
-      _audioCtx: null,
-
-      PRESETS: [
-        { label: '30s',  sec: 30 },
-        { label: '1m',   sec: 60 },
-        { label: '1m30', sec: 90 },
-        { label: '2m',   sec: 120 },
-        { label: '2m30', sec: 150 },
-        { label: '3m',   sec: 180 },
-        { label: '4m',   sec: 240 },
-        { label: '5m',   sec: 300 }
-      ],
-
-      // Débloque l'AudioContext dans un clic utilisateur (indispensable sur iPhone/Safari)
-      unlockAudio() {
-        try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (!AC) return;
-          if (!this._audioCtx) this._audioCtx = new AC();
-          if (this._audioCtx.state === 'suspended') this._audioCtx.resume();
-        } catch (e) {}
-      },
-
-      playBeep() {
-        if (!this.soundEnabled) return;
-        try {
-          this.unlockAudio();
-          const ctx = this._audioCtx;
-          if (!ctx) return;
-          const now = ctx.currentTime;
-          [0, 0.22, 0.44].forEach((offset, i) => {
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.value = i === 2 ? 1046 : 880;
-            gain.gain.setValueAtTime(0.001, now + offset);
-            gain.gain.exponentialRampToValueAtTime(0.25, now + offset + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now + offset);
-            osc.stop(now + offset + 0.19);
-          });
-        } catch (e) {}
-      },
-
-      fmtTimer(ms) {
-        const totalSec = Math.max(0, Math.ceil(ms / 1000));
-        const h = Math.floor(totalSec / 3600);
-        const m = Math.floor((totalSec % 3600) / 60);
-        const s = totalSec % 60;
-        const p = n => String(n).padStart(2, '0');
-        return h > 0 ? `${p(h)}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
-      },
-
-      fmtChrono(ms) {
-        const safe = Math.max(0, Math.floor(ms));
-        const h = Math.floor(safe / 3600000);
-        const m = Math.floor((safe % 3600000) / 60000);
-        const s = Math.floor((safe % 60000) / 1000);
-        const cs = Math.floor((safe % 1000) / 10);
-        const p = n => String(n).padStart(2, '0');
-        return h > 0 ? `${p(h)}:${p(m)}:${p(s)}.${p(cs)}` : `${p(m)}:${p(s)}.${p(cs)}`;
-      },
-
-      ensureLoop() {
-        if (this.timerRunning || this.chronoRunning) {
-          if (!this._tickId) {
-            this._tickId = setInterval(() => this.onTick(), 50);
-          }
-        } else if (this._tickId) {
-          clearInterval(this._tickId);
-          this._tickId = null;
-        }
-        this.updateTopbarPill();
-      },
-
-      onTick() {
-        const now = Date.now();
-        let finishedNow = false;
-
-        if (this.timerRunning) {
-          this.timerRemainingMs = Math.max(0, this.timerEndAt - now);
-          if (this.timerRemainingMs <= 0) {
-            this.timerRunning = false;
-            this.timerFinished = true;
-            finishedNow = true;
-          }
-        }
-
-        if (this.chronoRunning) {
-          this.chronoElapsedMs = Math.max(0, now - this.chronoStartAt);
-        }
-
-        this.updateDisplay();
-        this.updateTopbarPill();
-
-        if (finishedNow) {
-          this.ensureLoop();
-          this.playBeep();
-          if (navigator.vibrate) {
-            try { navigator.vibrate([200, 100, 200, 100, 300]); } catch (e) {}
-          }
-          Utils.toast('Temps de repos terminé');
-          if (App.activeTab === 'horlogerie') this.render();
-        }
-      },
-
-      updateTopbarPill() {
-        const pill = document.getElementById('topbar-clock-pill');
-        if (!pill) return;
-        if (this.timerRunning) {
-          pill.style.display = 'inline-flex';
-          pill.textContent = `⏳ ${this.fmtTimer(this.timerRemainingMs)}`;
-        } else if (this.chronoRunning) {
-          pill.style.display = 'inline-flex';
-          pill.textContent = `⏱ ${this.fmtChrono(this.chronoElapsedMs).slice(0, -3)}`;
-        } else {
-          pill.style.display = 'none';
-        }
-      },
-
-      updateDisplay() {
-        const disp = document.getElementById('clk-display');
-        if (!disp) return;
-
-        if (this.mode === 'timer') {
-          disp.textContent = this.fmtTimer(this.timerRemainingMs);
-          disp.classList.toggle('is-running', this.timerRunning);
-          disp.classList.toggle('is-done', this.timerFinished);
-          const bar = document.getElementById('clk-progress-bar');
-          if (bar) {
-            const pct = this.timerDurationMs > 0
-              ? Math.max(0, Math.min(100, (this.timerRemainingMs / this.timerDurationMs) * 100))
-              : 0;
-            bar.style.width = pct.toFixed(1) + '%';
-            bar.classList.toggle('is-done', this.timerFinished);
-          }
-        } else {
-          disp.textContent = this.fmtChrono(this.chronoElapsedMs);
-          disp.classList.toggle('is-running', this.chronoRunning);
-          disp.classList.remove('is-done');
-        }
-      },
-
-      // Actions Minuteur
-      setTimerSeconds(sec, autoStart = false) {
-        const ms = Math.max(1000, Math.round(Number(sec) || 60) * 1000);
-        this.timerDurationMs = ms;
-        this.timerRemainingMs = ms;
-        this.timerRunning = false;
-        this.timerFinished = false;
-        if (autoStart) this.startTimer();
-        else {
-          this.ensureLoop();
-          this.render();
-        }
-      },
-
-      startTimer() {
-        this.unlockAudio();
-        if (this.timerRemainingMs <= 0) {
-          if (this.timerDurationMs <= 0) return Utils.toast('Définissez une durée supérieure à 0');
-          this.timerRemainingMs = this.timerDurationMs;
-        }
-        this.timerFinished = false;
-        this.timerEndAt = Date.now() + this.timerRemainingMs;
-        this.timerRunning = true;
-        this.ensureLoop();
-        this.render();
-      },
-
-      pauseTimer() {
-        if (!this.timerRunning) return;
-        this.timerRemainingMs = Math.max(0, this.timerEndAt - Date.now());
-        this.timerRunning = false;
-        this.ensureLoop();
-        this.render();
-      },
-
-      resetTimer() {
-        this.timerRunning = false;
-        this.timerFinished = false;
-        this.timerRemainingMs = this.timerDurationMs;
-        this.ensureLoop();
-        this.render();
-      },
-
-      adjustTimer(deltaSec) {
-        const deltaMs = deltaSec * 1000;
-        if (this.timerRunning) {
-          const left = Math.max(1000, (this.timerEndAt - Date.now()) + deltaMs);
-          this.timerEndAt = Date.now() + left;
-          this.timerRemainingMs = left;
-          if (left > this.timerDurationMs) this.timerDurationMs = left;
-          this.updateDisplay();
-          this.updateTopbarPill();
-        } else {
-          const next = Math.max(5000, this.timerRemainingMs + deltaMs);
-          this.timerRemainingMs = next;
-          this.timerDurationMs = next;
-          this.timerFinished = false;
-          this.render();
-        }
-      },
-
-      // Actions Chronomètre
-      startChrono() {
-        this.chronoStartAt = Date.now() - this.chronoElapsedMs;
-        this.chronoRunning = true;
-        this.ensureLoop();
-        this.render();
-      },
-
-      pauseChrono() {
-        if (!this.chronoRunning) return;
-        this.chronoElapsedMs = Math.max(0, Date.now() - this.chronoStartAt);
-        this.chronoRunning = false;
-        this.ensureLoop();
-        this.render();
-      },
-
-      lapChrono() {
-        const total = this.chronoRunning ? Math.max(0, Date.now() - this.chronoStartAt) : this.chronoElapsedMs;
-        const prevTotal = this.laps.length ? this.laps[0].totalMs : 0;
-        this.laps.unshift({
-          index: this.laps.length + 1,
-          splitMs: Math.max(0, total - prevTotal),
-          totalMs: total
-        });
-        this.render();
-      },
-
-      resetChrono() {
-        this.chronoRunning = false;
-        this.chronoElapsedMs = 0;
-        this.laps = [];
-        this.ensureLoop();
-        this.render();
-      },
-
-      render() {
-        const container = document.getElementById('view-horlogerie');
-        if (!container) return;
-
-        const durSec = Math.round(this.timerDurationMs / 1000);
-        const inMin = Math.floor(durSec / 60);
-        const inSec = durSec % 60;
-
-        let bodyHtml = '';
-
-        if (this.mode === 'timer') {
-          const pct = this.timerDurationMs > 0
-            ? Math.max(0, Math.min(100, (this.timerRemainingMs / this.timerDurationMs) * 100))
-            : 0;
-
-          bodyHtml = `
-            <div class="card card-accent">
-              <div class="card-header">
-                <span class="section-title">Minuteur de repos</span>
-                <label class="flex-row small" style="cursor:pointer;">
-                  <input type="checkbox" id="clk-sound" ${this.soundEnabled ? 'checked' : ''}>
-                  <span>Bip sonore</span>
-                </label>
-              </div>
-              <div class="card-body">
-                <div id="clk-display" class="clock-display ${this.timerRunning ? 'is-running' : ''} ${this.timerFinished ? 'is-done' : ''}">
-                  ${this.fmtTimer(this.timerRemainingMs)}
-                </div>
-
-                <div class="clock-progress">
-                  <div id="clk-progress-bar" class="clock-progress-bar ${this.timerFinished ? 'is-done' : ''}" style="width:${pct.toFixed(1)}%;"></div>
-                </div>
-
-                <div class="clock-controls">
-                  ${this.timerRunning
-                    ? `<button type="button" id="clk-t-pause" class="btn btn-primary">Pause</button>`
-                    : `<button type="button" id="clk-t-start" class="btn btn-primary">${this.timerFinished ? 'Relancer' : 'Démarrer'}</button>`
-                  }
-                  <button type="button" id="clk-t-reset" class="btn">Réinitialiser</button>
-                </div>
-
-                <div class="flex-row" style="justify-content:center;">
-                  <button type="button" class="btn btn-sm mono" data-clk-adj="-15">-15s</button>
-                  <button type="button" class="btn btn-sm mono" data-clk-adj="15">+15s</button>
-                  <button type="button" class="btn btn-sm mono" data-clk-adj="30">+30s</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <span class="section-title">Durée rapide &amp; réglage manuel</span>
-              </div>
-              <div class="card-body">
-                <div class="clock-presets mb-8">
-                  ${this.PRESETS.map(p => `
-                    <button type="button" class="btn btn-sm mono ${durSec === p.sec ? 'btn-primary' : ''}" data-clk-preset="${p.sec}">${p.label}</button>
-                  `).join('')}
-                </div>
-
-                <div class="grid grid-3 grid-3-keep" style="align-items:end; padding-top:8px; border-top:1px solid var(--border-subtle);">
-                  <div>
-                    <label class="field-label" for="clk-in-min">Minutes</label>
-                    <input type="number" id="clk-in-min" min="0" max="180" inputmode="numeric" class="num-input" value="${inMin}" ${this.timerRunning ? 'disabled' : ''}>
-                  </div>
-                  <div>
-                    <label class="field-label" for="clk-in-sec">Secondes</label>
-                    <input type="number" id="clk-in-sec" min="0" max="59" inputmode="numeric" class="num-input" value="${inSec}" ${this.timerRunning ? 'disabled' : ''}>
-                  </div>
-                  <div>
-                    <button type="button" id="clk-apply-custom" class="btn btn-sm" style="width:100%;" ${this.timerRunning ? 'disabled' : ''}>Appliquer</button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          `;
-        } else {
-          const lapsHtml = this.laps.length ? `
-            <div class="card">
-              <div class="card-header">
-                <span class="section-title">Tours enregistrés (${this.laps.length})</span>
-                <button type="button" id="clk-clear-laps" class="btn btn-xs">Effacer tours</button>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Tour</th>
-                      <th style="text-align:right;">Temps du tour</th>
-                      <th style="text-align:right;">Cumulé</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${this.laps.map(l => `
-                      <tr class="mono">
-                        <td><strong>#${l.index}</strong></td>
-                        <td style="text-align:right;">+${this.fmtChrono(l.splitMs)}</td>
-                        <td style="text-align:right;" class="muted">${this.fmtChrono(l.totalMs)}</td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ` : '';
-
-          bodyHtml = `
-            <div class="card card-accent">
-              <div class="card-header">
-                <span class="section-title">Chronomètre</span>
-                <span class="small muted">Fonctionne en arrière-plan</span>
-              </div>
-              <div class="card-body">
-                <div id="clk-display" class="clock-display ${this.chronoRunning ? 'is-running' : ''}">
-                  ${this.fmtChrono(this.chronoElapsedMs)}
-                </div>
-
-                <div class="clock-controls">
-                  ${this.chronoRunning
-                    ? `<button type="button" id="clk-c-pause" class="btn btn-primary">Pause</button>`
-                    : `<button type="button" id="clk-c-start" class="btn btn-primary">${this.chronoElapsedMs > 0 ? 'Reprendre' : 'Démarrer'}</button>`
-                  }
-                  <button type="button" id="clk-c-lap" class="btn" ${!this.chronoRunning && this.chronoElapsedMs === 0 ? 'disabled' : ''}>Tour</button>
-                  <button type="button" id="clk-c-reset" class="btn btn-danger" ${this.chronoElapsedMs === 0 && !this.chronoRunning ? 'disabled' : ''}>Réinitialiser</button>
-                </div>
-              </div>
-            </div>
-            ${lapsHtml}
-          `;
-        }
-
-        container.innerHTML = `
-          <div class="clock-wrap">
-            <div class="flex-between mb-8">
-              <span class="section-title">Horlogerie</span>
-              <div class="subnav">
-                <button type="button" data-clk-mode="timer" class="${this.mode === 'timer' ? 'active' : ''}">Minuteur</button>
-                <button type="button" data-clk-mode="chrono" class="${this.mode === 'chrono' ? 'active' : ''}">Chronomètre</button>
-              </div>
-            </div>
-            ${bodyHtml}
-          </div>
-        `;
-
-        this.bindEvents();
-      },
-
-      bindEvents() {
-        const root = document.getElementById('view-horlogerie');
-        if (!root) return;
-
-        root.querySelectorAll('[data-clk-mode]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            this.mode = btn.dataset.clkMode;
-            this.render();
-          });
-        });
-
-        if (this.mode === 'timer') {
-          const chkSound = document.getElementById('clk-sound');
-          if (chkSound) {
-            chkSound.addEventListener('change', e => {
-              this.soundEnabled = e.target.checked;
-              if (this.soundEnabled) this.unlockAudio();
-            });
-          }
-          const btnStart = document.getElementById('clk-t-start');
-          if (btnStart) btnStart.addEventListener('click', () => this.startTimer());
-          const btnPause = document.getElementById('clk-t-pause');
-          if (btnPause) btnPause.addEventListener('click', () => this.pauseTimer());
-          const btnReset = document.getElementById('clk-t-reset');
-          if (btnReset) btnReset.addEventListener('click', () => this.resetTimer());
-
-          root.querySelectorAll('[data-clk-adj]').forEach(btn => {
-            btn.addEventListener('click', () => this.adjustTimer(Number(btn.dataset.clkAdj)));
-          });
-
-          root.querySelectorAll('[data-clk-preset]').forEach(btn => {
-            btn.addEventListener('click', () => this.setTimerSeconds(Number(btn.dataset.clkPreset), false));
-          });
-
-          const applyCustom = () => {
-            const m = Math.max(0, parseInt(document.getElementById('clk-in-min').value, 10) || 0);
-            const s = Math.max(0, Math.min(59, parseInt(document.getElementById('clk-in-sec').value, 10) || 0));
-            const total = m * 60 + s;
-            if (total <= 0) return Utils.toast('Entrez une durée supérieure à 0');
-            this.setTimerSeconds(total, false);
-          };
-
-          const btnApply = document.getElementById('clk-apply-custom');
-          if (btnApply) btnApply.addEventListener('click', applyCustom);
-          ['clk-in-min', 'clk-in-sec'].forEach(id => {
-            const inp = document.getElementById(id);
-            if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') applyCustom(); });
-          });
-        } else {
-          const btnStart = document.getElementById('clk-c-start');
-          if (btnStart) btnStart.addEventListener('click', () => this.startChrono());
-          const btnPause = document.getElementById('clk-c-pause');
-          if (btnPause) btnPause.addEventListener('click', () => this.pauseChrono());
-          const btnLap = document.getElementById('clk-c-lap');
-          if (btnLap) btnLap.addEventListener('click', () => this.lapChrono());
-          const btnReset = document.getElementById('clk-c-reset');
-          if (btnReset) btnReset.addEventListener('click', () => this.resetChrono());
-          const btnClearLaps = document.getElementById('clk-clear-laps');
-          if (btnClearLaps) {
-            btnClearLaps.addEventListener('click', () => {
-              this.laps = [];
-              this.render();
-            });
-          }
-        }
-      }
-    };
-
-    /* =========================================================================
        CONTRÔLEUR PRINCIPAL App
        ========================================================================= */
     const App = {
@@ -5154,15 +5002,17 @@
       },
 
       applyTheme() {
-        const t = Store.state.preferences.theme || 'light';
+        const t = Store.state.preferences.theme || 'dark';
         document.documentElement.setAttribute('data-theme', t);
         document.getElementById('btn-theme').textContent = t === 'dark' ? 'Clair' : 'Sombre';
         const metaTheme = document.getElementById('meta-theme-color');
-        if (metaTheme) metaTheme.setAttribute('content', t === 'dark' ? '#171A21' : '#FFFFFF');
+        if (metaTheme) metaTheme.setAttribute('content', t === 'dark' ? '#181A1F' : '#F3F2EE');
       },
 
       switchTab(tab) {
         if (!this.hasBlocks()) {
+          const tp = document.getElementById('topbar-progress');
+          if (tp) tp.style.display = 'none';
           document.body.classList.add('is-onboarding');
           document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-onboarding'));
           UIOnboarding.render();
@@ -5176,7 +5026,6 @@
         if (tab === 'blocs') UIBlocs.render();
         if (tab === 'setup') UISetup.render();
         if (tab === 'rpe') UIRPE.render();
-        if (tab === 'horlogerie') UIHorlogerie.render();
       },
 
       init() {
@@ -5200,16 +5049,10 @@
           this.applyTheme();
         });
 
-        // Navigation entre les 5 onglets
+        // Navigation entre les 4 onglets
         document.querySelectorAll('.nav-tab').forEach(btn => {
           btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
         });
-
-        // Clic sur la pastille minuteur/chrono en cours dans la topbar
-        const topbarClockPill = document.getElementById('topbar-clock-pill');
-        if (topbarClockPill) {
-          topbarClockPill.addEventListener('click', () => this.switchTab('horlogerie'));
-        }
 
         // Modales JSON, Cellule, Confirmation, Nouveau Bloc, Partage & Import Bloc
         const mJson = document.getElementById('modal-json');
